@@ -1,9 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { N7BrandMark } from '@/components/N7BrandMark';
+import { getLiveCohortSnapshot } from '@/lib/cohortServer';
 import { ArrowRight, Home, BookOpen, Layers, Mail } from 'lucide-react';
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { totalPublicPrograms, registrationOpen } = await getLiveCohortSnapshot();
   return (
     <div className="min-h-[60vh] flex items-center justify-center py-12 px-4">
       <div className="max-w-xl w-full technical-border curve-asymmetric p-8 sm:p-12 bg-white text-center space-y-6 border border-[#D9E6F0] shadow-sm relative overflow-hidden">
@@ -48,7 +50,7 @@ export default function NotFound() {
           >
             <span className="flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5 text-[#1769AA]" />
-              <span>12 Programs</span>
+              <span>{totalPublicPrograms} Programs</span>
             </span>
             <ArrowRight className="w-3 h-3 text-[#E6AD3C] group-hover:translate-x-0.5 transition-transform" />
           </Link>
@@ -81,7 +83,7 @@ export default function NotFound() {
             href="/apply"
             className="btn-press inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#12345B] hover:bg-[#1769AA] text-white font-mono text-xs font-bold rounded-full shadow-sm transition-colors"
           >
-            <span>START DIAGNOSTIC INTAKE</span>
+            <span>{registrationOpen ? 'START DIAGNOSTIC INTAKE' : 'JOIN NEXT COHORT WAITLIST'}</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#E6AD3C]" />
           </Link>
         </div>

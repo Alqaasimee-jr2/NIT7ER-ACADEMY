@@ -1,9 +1,11 @@
 import type { MetadataRoute } from 'next';
-import { FACULTIES, LAB_PROJECTS } from '@/data/academyData';
+import { getPublicFaculties, LAB_PROJECTS } from '@/data/academyData';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://nit7er-academy.vercel.app';
-  const currentDate = new Date().toISOString();
+  const now = new Date();
+  const currentDate = now.toISOString();
+  const publicFaculties = getPublicFaculties(now);
 
   // Core Pages
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -58,15 +60,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Dedicated routes for 4 faculties
-  const facultyRoutes: MetadataRoute.Sitemap = FACULTIES.map((fac) => ({
+  const facultyRoutes: MetadataRoute.Sitemap = publicFaculties.map((fac) => ({
     url: `${baseUrl}/programs/${fac.id}`,
     lastModified: currentDate,
     changeFrequency: 'weekly',
     priority: 0.9,
   }));
 
-  // Dedicated routes for all 12 specialized programs
-  const programRoutes: MetadataRoute.Sitemap = FACULTIES.flatMap((fac) =>
+  // Dedicated routes for all currently public specialized programs
+  const programRoutes: MetadataRoute.Sitemap = publicFaculties.flatMap((fac) =>
     fac.programs.map((prog) => ({
       url: `${baseUrl}/programs/${fac.id}/${prog.id}`,
       lastModified: currentDate,

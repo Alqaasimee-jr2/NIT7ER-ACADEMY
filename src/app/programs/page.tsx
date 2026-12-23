@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FACULTIES } from '@/data/academyData';
 import {
   ArrowRight,
   Clock,
@@ -21,14 +20,17 @@ import {
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { FAQAccordion } from '@/components/ui/FAQAccordion';
 import { StickyFacultyNav } from '@/components/ui/StickyFacultyNav';
+import { getLiveCohortSnapshot } from '@/lib/cohortServer';
 
 export const metadata: Metadata = {
-  title: 'Academic Catalog // 4 Disciplines & 12 Specialized Tracks',
+  title: 'Academic Catalog // 4 Disciplines & Specialized Tracks',
   description:
-    'Explore the 4 foundational faculties and 12 specialized programs of NIT7ER Academy: Software Engineering, Cognitive Performance, Professional Writing, and Computer Education.',
+    'Explore the 4 foundational faculties and specialized programs of NIT7ER Academy: Software Engineering, Cognitive Performance, Professional Writing, and Computer Education.',
 };
 
-export default function ProgramsPage() {
+export default async function ProgramsPage() {
+  const { publicFaculties, totalPublicPrograms, registrationOpen, schedule } =
+    await getLiveCohortSnapshot();
   const renderDiagram = (id: string) => {
     switch (id) {
       case 'creative-tech':
@@ -59,7 +61,7 @@ export default function ProgramsPage() {
     }
   };
 
-  const totalPrograms = FACULTIES.reduce((acc, f) => acc + f.programs.length, 0);
+  const totalPrograms = totalPublicPrograms;
 
   return (
     <div className="space-y-12 sm:space-y-16">
@@ -74,7 +76,9 @@ export default function ProgramsPage() {
         <div className="max-w-3xl space-y-4 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#EEF7FC] border border-[#D9E6F0] rounded-full text-[11px] sm:text-xs font-mono max-w-full">
             <span className="w-2 h-2 rounded-full bg-[#1769AA] pulse-ring shrink-0"></span>
-            <span className="font-bold text-[#12345B] truncate">ACADEMIC CATALOG // 4 FACULTIES • 12 TRACKS</span>
+            <span className="font-bold text-[#12345B] truncate">
+              ACADEMIC CATALOG // 4 FACULTIES • {totalPrograms} TRACKS
+            </span>
           </div>
 
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#12345B] tracking-tight leading-[1.12]">
@@ -100,7 +104,7 @@ export default function ProgramsPage() {
 
         {/* Quick Anchor Grid */}
         <div className="pt-6 border-t border-[#D9E6F0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
-          {FACULTIES.map((fac) => (
+          {publicFaculties.map((fac) => (
             <a
               key={fac.id}
               href={`#${fac.id}`}
@@ -144,7 +148,7 @@ export default function ProgramsPage() {
         <StickyFacultyNav />
 
         <div className="grid grid-cols-1 gap-8">
-          {FACULTIES.map((faculty) => (
+          {publicFaculties.map((faculty) => (
             <article
               key={faculty.id}
               id={faculty.id}
@@ -206,7 +210,11 @@ export default function ProgramsPage() {
                   <span className="text-[#1769AA] font-semibold">Culminates in Capstone Deliverable</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div
+                  className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${
+                    faculty.programs.length === 4 ? 'xl:grid-cols-4' : 'lg:grid-cols-3'
+                  }`}
+                >
                   {faculty.programs.map((prog) => (
                     <Link
                       key={prog.id}
@@ -223,6 +231,11 @@ export default function ProgramsPage() {
                             {prog.level}
                           </span>
                         </div>
+                        {prog.tuitionOverride && (
+                          <span className="inline-flex items-center text-[10px] px-2 py-0.5 bg-[#E6AD3C]/20 border border-[#E6AD3C]/50 text-[#12345B] font-mono font-bold rounded-full w-fit">
+                            {prog.tuitionOverride.ngn} · Trial Bonus
+                          </span>
+                        )}
                         <h5 className="font-display text-sm sm:text-base font-bold text-[#12345B] group-hover/track:text-[#1769AA] transition-colors leading-snug">
                           {prog.title}
                         </h5>
@@ -280,7 +293,7 @@ export default function ProgramsPage() {
 
         {/* Mobile Comparison Card Stack (< 768px) */}
         <div className="grid grid-cols-1 gap-3.5 md:hidden">
-          {FACULTIES.map((fac) => (
+          {publicFaculties.map((fac) => (
             <div
               key={fac.id}
               className="p-4 rounded-xl bg-[#FAFCFE] border border-[#D9E6F0] space-y-3 font-mono text-xs"
@@ -338,7 +351,7 @@ export default function ProgramsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D9E6F0]">
-              {FACULTIES.map((fac) => (
+              {publicFaculties.map((fac) => (
                 <tr key={fac.id} className="hover:bg-[#FAFCFE] transition-colors">
                   <td className="p-3.5">
                     <div className="font-bold text-[#12345B]">{fac.title}</div>
@@ -369,20 +382,20 @@ export default function ProgramsPage() {
       </section>
 
       {/* 4. Comparative Trust & FAQ Knowledge Base */}
-      <FAQAccordion />
+      <FAQAccordion registrationOpen={registrationOpen} />
 
       {/* 5. Diagnostic Intake & Admissions CTA */}
       <section className="technical-border curve-asymmetric p-6 sm:p-10 bg-gradient-to-r from-[#12345B] via-[#1769AA] to-[#12345B] text-white space-y-4 rounded-2xl shadow-md border border-[#12345B]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <span className="inline-block px-3 py-1 bg-white/10 rounded-full font-mono text-xs font-bold text-[#E6AD3C] border border-white/20">
-              COHORT ADMISSION PROCESS
+              {registrationOpen ? schedule.openBadge : schedule.closedBadge}
             </span>
             <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Unsure Which Faculty Matches Your Technical Trajectory?
             </h3>
             <p className="text-xs sm:text-sm text-[#EEF7FC] leading-relaxed">
-              Complete our diagnostic intake. Our studio directors evaluate your background, portfolio, and stamina to recommend the exact curriculum track.
+              {registrationOpen ? schedule.openSummary : schedule.closedSummary} Complete our diagnostic intake so our studio directors can recommend the exact curriculum track.
             </p>
           </div>
 
@@ -391,7 +404,7 @@ export default function ProgramsPage() {
               href="/apply"
               className="btn-press inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#E6AD3C] hover:bg-[#F5C842] text-[#12345B] text-xs font-mono font-bold rounded-full transition-colors shadow-sm"
             >
-              <span>START DIAGNOSTIC INTAKE</span>
+              <span>{registrationOpen ? 'START DIAGNOSTIC INTAKE' : 'JOIN NEXT COHORT WAITLIST'}</span>
               <ArrowRight className="w-4 h-4 text-[#12345B]" />
             </Link>
 

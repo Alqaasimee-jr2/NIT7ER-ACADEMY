@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { FACULTIES, LAB_PROJECTS, STUDIO_TEAM } from '@/data/academyData';
+import { FACULTIES, LAB_PROJECTS, STUDIO_TEAM, type ProgramTuition } from '@/data/academyData';
+import { getLiveCohortSnapshot } from '@/lib/cohortServer';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import {
   CreativeTechDiagram,
@@ -10,7 +11,7 @@ import {
   ComputerEducationDiagram,
 } from '@/components/illustrations/FacultyDiagrams';
 
-const FACULTY_TUITION: Record<string, { ngn: string; usd: string; plan: string; schedule: string; prerequisites: string }> = {
+const FACULTY_TUITION: Record<string, ProgramTuition> = {
   'creative-tech': {
     ngn: '₦250,000',
     usd: '$180 USD',
@@ -101,10 +102,66 @@ export default async function ProgramDetailPage({
     notFound();
   }
 
-  const tuition = FACULTY_TUITION[faculty.id] || FACULTY_TUITION['creative-tech'];
+  const snapshot = await getLiveCohortSnapshot();
+  const publicFaculty = snapshot.publicFaculties.find((f) => f.id === faculty.id);
+  const isExpiredTrial =
+    Boolean(program.trialOnly) && !publicFaculty?.programs.some((p) => p.id === program.id);
+
+  if (isExpiredTrial) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-8 py-6 sm:py-10">
+        <Breadcrumbs
+          items={[
+            { label: 'Faculties & Programs', href: '/programs' },
+            { label: `${faculty.badge}: ${faculty.title}`, href: `/programs/${faculty.id}` },
+            { label: `${program.code}: Trial Cohort Closed` },
+          ]}
+        />
+        <section className="technical-border curve-asymmetric p-6 sm:p-10 bg-white border border-[#D9E6F0] shadow-sm space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF7FC] border border-[#D9E6F0] px-3.5 py-1.5 font-mono text-xs font-bold text-[#12345B]">
+            <span className="w-2 h-2 rounded-full bg-[#E6AD3C]" />
+            <span>{program.code} // ONE-OFF TRIAL RUN CLOSED</span>
+          </div>
+          <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-[#12345B] tracking-tight">
+            {program.title} — Registered &amp; Vetted Students Only
+          </h1>
+          <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+            This one-off 8-week Freshman trial cohort closed registration on{' '}
+            <strong className="text-[#12345B]">{snapshot.schedule.registrationCloses}</strong> and is no longer listed in the public catalog. Ongoing access to assignments, projects, and live class links is restricted exclusively to registered, vetted students in the active cohort.
+          </p>
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#EEF7FC]/70 border border-[#D9E6F0] space-y-2 text-xs sm:text-sm text-[#475569]">
+            <p className="font-mono font-bold text-[#12345B]">
+              ALREADY REGISTERED &amp; VETTED FOR {program.code}?
+            </p>
+            <p>
+              Use your ongoing cohort access via the NIT7ER Student Portal or confirm your enrollment status directly with the Admissions Desk.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+            <Link
+              href="/programs"
+              className="btn-press inline-flex items-center justify-center gap-2 rounded-full bg-[#12345B] hover:bg-[#1769AA] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors"
+            >
+              Explore {snapshot.totalPublicPrograms} Core Academy Tracks →
+            </Link>
+            <Link
+              href="/contact"
+              className="btn-press inline-flex items-center justify-center gap-2 rounded-full border border-[#D9E6F0] bg-[#EEF7FC] hover:border-[#1769AA] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-[#12345B] transition-colors"
+            >
+              Enrolled Student Verification Desk
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const tuition = program.tuitionOverride ?? FACULTY_TUITION[faculty.id] ?? FACULTY_TUITION['creative-tech'];
   const directorId = FACULTY_DIRECTOR_MAP[faculty.id] || 'abdullah-qaasim';
   const director = STUDIO_TEAM.find((m) => m.id === directorId) || STUDIO_TEAM[0];
-  const siblingPrograms = faculty.programs.filter((p) => p.id !== program.id);
+  const siblingPrograms = (publicFaculty?.programs ?? faculty.programs).filter(
+    (p) => p.id !== program.id
+  );
   const relatedLab =
     LAB_PROJECTS.find((l) => l.programId === program.id) ||
     LAB_PROJECTS.find((l) => l.facultyId === faculty.id) ||
@@ -125,6 +182,16 @@ export default async function ProgramDetailPage({
       '@type': 'CourseInstance',
       courseMode: 'Blended',
       courseWorkload: program.weeklyHours || '10–12 Hours / Week',
+      ...(snapshot.registrationOpen ? { startDate: snapshot.schedule.classesStartIso } : {}),
+    },
+    offers: {
+      '@type': 'Offer',
+      price: tuition.ngn.replace(/[^0-9]/g, ''),
+      priceCurrency: 'NGN',
+      availability: snapshot.registrationOpen
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/PreOrder',
+      url: `https://nit7er-academy.vercel.app/apply?track=${faculty.id}&program=${program.id}`,
     },
   };
 
@@ -196,7 +263,9 @@ export default async function ProgramDetailPage({
                     href={`/apply?track=${faculty.id}&program=${program.id}`}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[#E6AD3C] px-7 py-4 text-xs font-bold uppercase tracking-widest text-[#12345B] hover:bg-white transition-all shadow-lg"
                   >
-                    Apply for {program.code} Cohort
+                    {snapshot.registrationOpen
+                      ? `Apply for ${program.code} Cohort`
+                      : `Join ${program.code} Waitlist`}
                     <span>→</span>
                   </Link>
                   <a
@@ -210,24 +279,51 @@ export default async function ProgramDetailPage({
 
               {/* Right Column: Program Telemetry & Admissions Card */}
               <div className="lg:col-span-5 rounded-2xl bg-[#0D2644]/90 border border-white/15 p-6 sm:p-7 backdrop-blur-md">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+                {tuition.badge && (
+                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#E6AD3C]/20 border border-[#E6AD3C]/40 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#E6AD3C]">
+                    <span>★</span>
+                    <span>{tuition.badge}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5 gap-3">
                   <div>
                     <span className="block font-mono text-[10px] uppercase tracking-widest text-white/60">
-                      Cohort Tuition & Access
+                      Cohort Tuition &amp; Access
                     </span>
-                    <div className="flex items-baseline gap-2 mt-1">
+                    <div className="flex flex-wrap items-baseline gap-2 mt-1">
                       <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#E6AD3C]">
                         {tuition.ngn}
                       </span>
+                      {tuition.originalNgn && (
+                        <span className="font-mono text-xs text-white/45 line-through">
+                          {tuition.originalNgn}
+                        </span>
+                      )}
                       <span className="font-mono text-xs text-white/70">/ {tuition.usd}</span>
                     </div>
                   </div>
-                  <span className="rounded-lg bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-300 shrink-0">
-                    Intake Open
+                  <span
+                    className={`rounded-lg px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest shrink-0 border ${
+                      snapshot.registrationOpen
+                        ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-300'
+                        : 'bg-amber-500/20 border-amber-400/30 text-amber-200'
+                    }`}
+                  >
+                    {snapshot.registrationOpen ? 'Open · Jan 28' : 'Waitlist Only'}
                   </span>
                 </div>
 
                 <dl className="space-y-3.5 text-xs sm:text-sm">
+                  <div className="flex flex-col gap-1 border-b border-white/10 pb-3">
+                    <dt className="font-mono text-[10px] uppercase tracking-widest text-white/60">
+                      Cohort Schedule
+                    </dt>
+                    <dd className="font-semibold text-[#7CC4FA] leading-snug">
+                      {snapshot.registrationOpen
+                        ? `Classes Start ${snapshot.schedule.classesStart} · Registration Closes ${snapshot.schedule.registrationCloses}`
+                        : `Jan 20 Cohort Closed (Jan 28) · Next Cohort Waitlist Open`}
+                    </dd>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-b border-white/10 pb-3.5">
                     <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                       <dt className="font-mono text-[10px] uppercase tracking-widest text-white/60 mb-1">
@@ -429,7 +525,9 @@ export default async function ProgramDetailPage({
                     href={`/apply?track=${faculty.id}&program=${program.id}`}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[#E6AD3C] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-[#12345B] hover:bg-white transition-colors"
                   >
-                    Enroll to Build This Capstone
+                    {snapshot.registrationOpen
+                      ? 'Enroll to Build This Capstone'
+                      : 'Join Next Cohort Waitlist'}
                     <span>→</span>
                   </Link>
                   <Link

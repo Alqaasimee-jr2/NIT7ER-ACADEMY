@@ -28,9 +28,15 @@ import { ProgramSyllabusModal } from '@/components/ui/ProgramSyllabusModal';
 
 interface FacultyHubViewProps {
   faculty: Faculty;
+  allFaculties?: Faculty[];
+  registrationOpen?: boolean;
 }
 
-export function FacultyHubView({ faculty }: FacultyHubViewProps) {
+export function FacultyHubView({
+  faculty,
+  allFaculties = FACULTIES,
+  registrationOpen = true,
+}: FacultyHubViewProps) {
   // Tab state: 'all' or specific program id
   const [selectedTrackId, setSelectedTrackId] = useState<string>('all');
   const [activeModalProgramId, setActiveModalProgramId] = useState<string | null>(null);
@@ -106,7 +112,7 @@ export function FacultyHubView({ faculty }: FacultyHubViewProps) {
       : faculty.programs.filter((p) => p.id === selectedTrackId);
 
   const modalProgram = faculty.programs.find((p) => p.id === activeModalProgramId) || null;
-  const otherFaculties = FACULTIES.filter((f) => f.id !== faculty.id);
+  const otherFaculties = allFaculties.filter((f) => f.id !== faculty.id);
 
   return (
     <div className="space-y-10 sm:space-y-14">
@@ -205,7 +211,7 @@ export function FacultyHubView({ faculty }: FacultyHubViewProps) {
               href={`/apply?track=${faculty.id}`}
               className="btn-press inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#12345B] hover:bg-[#1769AA] text-white text-xs font-mono font-bold rounded-full transition-colors shadow-sm"
             >
-              <span>APPLY FOR FACULTY {faculty.number}</span>
+              <span>{registrationOpen ? `APPLY FOR FACULTY ${faculty.number}` : `WAITLIST FACULTY ${faculty.number}`}</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#E6AD3C] shrink-0" />
             </Link>
             <Link
@@ -292,6 +298,11 @@ export function FacultyHubView({ faculty }: FacultyHubViewProps) {
                     <span className="px-2.5 py-0.5 bg-[#EEF7FC] border border-[#D9E6F0] text-[#1769AA] rounded-md text-xs font-mono font-bold">
                       {program.level}
                     </span>
+                    {program.tuitionOverride && (
+                      <span className="px-2.5 py-0.5 bg-[#E6AD3C]/20 border border-[#E6AD3C]/50 text-[#12345B] rounded-md text-xs font-mono font-bold">
+                        {program.tuitionOverride.ngn} · {program.tuitionOverride.badge}
+                      </span>
+                    )}
                     <span className="text-xs font-mono text-[#64748B] flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5 text-[#1769AA] shrink-0" />
                       <span>{program.duration}</span>
@@ -347,7 +358,7 @@ export function FacultyHubView({ faculty }: FacultyHubViewProps) {
                     href={`/apply?track=${faculty.id}&program=${program.id}`}
                     className="btn-press inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#12345B] hover:bg-[#1769AA] text-white text-xs font-bold font-mono rounded-full transition-colors shadow-sm"
                   >
-                    <span>APPLY FOR {program.code}</span>
+                    <span>{registrationOpen ? `APPLY FOR ${program.code}` : `WAITLIST ${program.code}`}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#E6AD3C] shrink-0" />
                   </Link>
                 </div>

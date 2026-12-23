@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { FACULTIES } from '@/data/academyData';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { FacultyHubView } from '@/components/ui/FacultyHubView';
+import { getLiveCohortSnapshot } from '@/lib/cohortServer';
 
 interface PageProps {
   params: Promise<{ facultyId: string }>;
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function FacultyHubPage({ params }: PageProps) {
   const { facultyId } = await params;
-  const faculty = FACULTIES.find((f) => f.id === facultyId);
+  const snapshot = await getLiveCohortSnapshot();
+  const faculty = snapshot.publicFaculties.find((f) => f.id === facultyId);
 
   if (!faculty) {
     notFound();
@@ -51,7 +53,11 @@ export default async function FacultyHubPage({ params }: PageProps) {
           { label: `Faculty ${faculty.number}: ${faculty.title}` },
         ]}
       />
-      <FacultyHubView faculty={faculty} />
+      <FacultyHubView
+        faculty={faculty}
+        allFaculties={snapshot.publicFaculties}
+        registrationOpen={snapshot.registrationOpen}
+      />
     </div>
   );
 }
