@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
@@ -24,23 +24,47 @@ interface ApplicationPortalClientProps {
   closedTrialIds: string[];
 }
 
-export function ApplicationPortalClient({
-  faculties,
-  registrationOpen,
-  closedTrialIds,
-}: ApplicationPortalClientProps) {
+export function ApplicationPortalClient(props: ApplicationPortalClientProps) {
   const searchParams = useSearchParams();
   const trackParam = searchParams.get('track');
   const programParam = searchParams.get('program');
+
+  return (
+    <ApplicationPortalForm
+      key={`${trackParam ?? ''}:${programParam ?? ''}`}
+      {...props}
+      trackParam={trackParam}
+      programParam={programParam}
+    />
+  );
+}
+
+interface ApplicationPortalFormProps extends ApplicationPortalClientProps {
+  trackParam: string | null;
+  programParam: string | null;
+}
+
+function ApplicationPortalForm({
+  faculties,
+  registrationOpen,
+  closedTrialIds,
+  trackParam,
+  programParam,
+}: ApplicationPortalFormProps) {
   const totalPrograms = faculties.reduce((acc, f) => acc + f.programs.length, 0);
   const requestedClosedTrial = Boolean(
     programParam && closedTrialIds.includes(programParam)
   );
 
+  const matchedFacByProgram = programParam
+    ? faculties.find((f) => f.programs.some((p) => p.id === programParam))
+    : undefined;
   const initialFaculty =
     trackParam && faculties.some((f) => f.id === trackParam)
       ? trackParam
-      : faculties[0].id;
+      : matchedFacByProgram
+        ? matchedFacByProgram.id
+        : faculties[0].id;
   const initialFacObj =
     faculties.find((f) => f.id === initialFaculty) || faculties[0];
   const initialProgram =
@@ -51,26 +75,6 @@ export function ApplicationPortalClient({
   const [step, setStep] = useState<number>(1);
   const [faculty, setFaculty] = useState<string>(initialFaculty);
   const [programId, setProgramId] = useState<string>(initialProgram);
-
-  useEffect(() => {
-    if (trackParam && faculties.some((f) => f.id === trackParam)) {
-      setFaculty(trackParam);
-      const targetFac = faculties.find((f) => f.id === trackParam) || faculties[0];
-      if (programParam && targetFac.programs.some((p) => p.id === programParam)) {
-        setProgramId(programParam);
-      } else {
-        setProgramId(targetFac.programs[0]?.id || '');
-      }
-    } else if (programParam) {
-      const matchedFac = faculties.find((f) =>
-        f.programs.some((p) => p.id === programParam)
-      );
-      if (matchedFac) {
-        setFaculty(matchedFac.id);
-        setProgramId(programParam);
-      }
-    }
-  }, [trackParam, programParam, faculties]);
 
   const [fullName, setFullName] = useState<string>('');
   const [email, setEmail] = useState<string>('');

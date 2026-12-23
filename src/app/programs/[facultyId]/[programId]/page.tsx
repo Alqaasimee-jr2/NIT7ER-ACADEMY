@@ -120,7 +120,7 @@ export default async function ProgramDetailPage({
         <section className="technical-border curve-asymmetric p-6 sm:p-10 bg-white border border-[#D9E6F0] shadow-sm space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF7FC] border border-[#D9E6F0] px-3.5 py-1.5 font-mono text-xs font-bold text-[#12345B]">
             <span className="w-2 h-2 rounded-full bg-[#E6AD3C]" />
-            <span>{program.code} // ONE-OFF TRIAL RUN CLOSED</span>
+            <span>{`${program.code} // ONE-OFF TRIAL RUN CLOSED`}</span>
           </div>
           <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-[#12345B] tracking-tight">
             {program.title} — Registered &amp; Vetted Students Only
@@ -378,7 +378,7 @@ export default async function ProgramDetailPage({
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
                   <div>
                     <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#1769AA] block mb-1">
-                      // CHRONOLOGICAL SPRINT ARCHITECTURE
+                      {'// CHRONOLOGICAL SPRINT ARCHITECTURE'}
                     </span>
                     <h2 className="font-display text-xl sm:text-2xl font-bold text-[#12345B]">
                       Week-by-Week Execution Roadmap
@@ -444,7 +444,7 @@ export default async function ProgramDetailPage({
             {/* 2. Core Curriculum Modules */}
             <div className="rounded-2xl sm:rounded-3xl border border-[#12345B]/12 bg-white p-5 sm:p-8 lg:p-10 shadow-sm">
               <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#1769AA] block mb-1">
-                // TECHNICAL SYLLABUS BREAKDOWN
+                {'// TECHNICAL SYLLABUS BREAKDOWN'}
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#12345B] mb-6">
                 Core Curriculum Modules
@@ -546,7 +546,7 @@ export default async function ProgramDetailPage({
             {/* Learning Outcomes */}
             <div className="rounded-2xl border border-[#12345B]/12 bg-white p-5 sm:p-6 shadow-sm">
               <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1769AA] block mb-1">
-                // VERIFIED COMPETENCIES
+                {'// VERIFIED COMPETENCIES'}
               </span>
               <h3 className="font-display text-lg font-bold text-[#12345B] mb-4">
                 What You Will Master
@@ -585,7 +585,7 @@ export default async function ProgramDetailPage({
             {/* Related Lab Case Study */}
             <div className="rounded-2xl border border-[#1769AA]/25 bg-[#EEF7FC]/70 p-5 sm:p-6">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#1769AA] block mb-1">
-                // LIVING STUDIO PROOF
+                {'// LIVING STUDIO PROOF'}
               </span>
               <h3 className="font-display text-lg font-bold text-[#12345B] mb-1">
                 {relatedLab.title} ({relatedLab.category})

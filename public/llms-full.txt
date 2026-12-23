@@ -38,18 +38,77 @@ STUDIO DIRECTORS & CORE FACULTY
   Statement: "Design is how a brand feels — not just how it looks."
 
 ================================================================================
-ACADEMIC CATALOG: 4 FACULTIES & 12 SPECIALIZED PROGRAMS
+ACADEMIC CATALOG: 4 FACULTIES & 13 SPECIALIZED PROGRAMS
 ================================================================================
 
 ################################################################################
 FACULTY 01: CREATIVE TECHNOLOGY & SOFTWARE ENGINEERING
 ################################################################################
-Subtitle: Full-Stack Web Systems, Mobile Apps & Applied AI Architecture
+Subtitle: Freshman AI-Optimized Coding, Full-Stack Web, Mobile & Applied AI
 Tagline: Architect and ship resilient, production-grade applications that stand up to real market demands.
 Description: Learn the engineering rigor needed to build scalable digital products from a blank terminal. We move beyond toy tutorials into modern Next.js 16 architectures, reactive state engines, cross-platform Flutter/Dart engineering, and production AI integration pipelines.
-Format: Cohort Studio & Live Code Reviews | Duration: 12–16 Weeks per Track
+Format: Cohort Studio & Live Code Reviews | Duration: 8–16 Weeks per Track
 
 Programs in this Faculty:
+
+--------------------------------------------------------------------------------
+PROGRAM [SWE-100]: AI-Optimized Programming & Coding
+--------------------------------------------------------------------------------
+Tagline: One-off Freshman trial run for writing, debugging, and shipping real software with modern AI coding workflows.
+Duration: 8 Weeks | Level: Beginner | Format: Freshman Studio Sprints & Guided AI Coding Labs
+Promotional Tuition: ₦20,000 ($15 USD) — One-Off Freshman Trial Bonus
+Trial Availability: One-off Freshman trial run — public registration closes January 28 (2027-01-28T23:59:59+01:00); enrolled & vetted students only thereafter.
+Target Audience: Complete beginners, freshmen, and career switchers joining this one-off 8-week trial cohort to master core programming fundamentals with modern AI-assisted coding workflows.
+Description: Designed specifically for freshmen entering software engineering in the AI era. Rather than blindly copy-pasting generated snippets or getting stuck in syntax memorization, you learn programming first principles alongside disciplined AI-assisted coding workflows — reading, verifying, debugging, and deploying real web software from day one.
+
+Learning Outcomes:
+  * Read, reason about, and debug real JavaScript/TypeScript code without relying on blind AI copy-paste
+  * Translate plain-English ideas into clear technical specs that produce reliable AI-assisted code
+  * Build and style responsive interactive web tools connected to real APIs
+  * Ship a verified live web application with clean Git version control and public documentation
+
+Core Modules:
+  Module 01: Programming First Principles & AI-Native Workstations
+    Description: Building rock-solid mental models of code alongside modern AI development editors, terminals, and Git.
+    Topics: Variables, Control Flow & Functions, Data Structures & Problem Decomposition, Terminal & Git Fundamentals, Configuring Modern AI Coding Editors
+
+  Module 02: Prompt-to-Code Engineering, Reading & Debugging AI Output
+    Description: Turning crisp specifications into working code while auditing, testing, and fixing AI-generated bugs.
+    Topics: Spec-First Prompt Architecture, Line-by-Line Code Reading & Audits, Catching Hallucinations & Edge Cases, Systematic Debugging Loops
+
+  Module 03: Interactive Web Utilities, APIs & Everyday Automations
+    Description: Shipping functional web interfaces, connecting live APIs, and automating workflows with AI copilots.
+    Topics: HTML, Modern CSS & Responsive Layouts, JavaScript & TypeScript Essentials, Consuming REST APIs & JSON State, Rapid AI-Assisted Prototyping
+
+  Module 04: Verification, GitHub Workflows, Deployment & Capstone Defense
+    Description: Hardening code with sanity checks, publishing clean GitHub repositories, and deploying live to production.
+    Topics: Automated Sanity Checks & Code Quality, Clean Commits, Branches & README Docs, Live Cloud Deployment (Vercel / GitHub Pages), Freshman Capstone Live Walkthrough
+
+Capstone Defense Deliverables:
+  Project Title: Deployed Personal AI-Assisted Web Application
+  Description: A working, live-deployed web application or productivity utility solving a real personal or community problem — engineered from specification to deployment using disciplined AI-assisted coding and verified line-by-line.
+  Required Defense Deliverable: Live Deployed URL, clean public GitHub repository with README, and 5-minute Freshman Capstone walkthrough
+
+Weekly Sprint Roadmap:
+  Phase Phase 01 (Weeks 01–02) — Coding First Principles & AI-Native Dev Setup:
+    Sprint Goal: Core logic, variables, loops, functions, terminal navigation, Git setup, and configuring an AI coding workstation cleanly.
+    Deliverable: Interactive CLI & Browser Logic Toolkit committed to GitHub
+    Tools: VS Code / AI IDE, Git & GitHub, JavaScript, Node.js
+
+  Phase Phase 02 (Weeks 03–04) — Spec-First Prompting, Code Reading & Debugging:
+    Sprint Goal: Decomposing user stories into modular specs, tracing execution flow, catching AI hallucinations, and fixing broken codebases.
+    Deliverable: Bug-Hunt & Refactor Challenge: Auditing and Repairing an AI-Generated App
+    Tools: Browser DevTools, TypeScript Basics, AI Code Review Loops
+
+  Phase Phase 03 (Weeks 05–06) — Interactive Web Utilities & Live API Integration:
+    Sprint Goal: Building responsive multi-view web interfaces, handling state and forms cleanly, and fetching live public API data.
+    Deliverable: Live API-Powered Dashboard Utility with Responsive Mobile Layout
+    Tools: HTML5 / Tailwind CSS, TypeScript, Fetch API, AI Copilots
+
+  Phase Phase 04 (Weeks 07–08) — Verification, Live Deployment & Freshman Defense:
+    Sprint Goal: Writing practical checks, polishing UX edge cases, deploying to live edge hosting, and defending your Freshman Capstone.
+    Deliverable: Deployed Personal AI-Assisted Web Application on Live URL
+    Tools: Vercel Deployment, GitHub Pull Requests, Documentation README
 
 --------------------------------------------------------------------------------
 PROGRAM [SWE-101]: Full-Stack Web Systems & Cloud Architecture
@@ -768,6 +827,8 @@ Weekly Sprint Roadmap:
 ================================================================================
 ADMISSIONS & INTAKE PROCESS
 ================================================================================
+Cohort Schedule: All cohorts are open for registration now through January 28. Classes begin January 20.
+Automatic Expiry: After January 28 (2027-01-28T23:59:59+01:00), public admissions switch to Next Cohort Waitlist and one-off trial courses (SWE-100) restrict access to registered, vetted ongoing students only.
 Step 1: Track & Program Selection (via https://nit7er-academy.vercel.app/apply)
 Step 2: Candidate Diagnostic Assessment & Experience Profile
 Step 3: Verification & Admissions Queue Allocation

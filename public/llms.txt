@@ -17,6 +17,7 @@ NIT7ER Academy is the educational and apprenticeship division of NIT7ER Studio (
 1. Faculty 01: Creative Technology & Software Engineering (`/programs/creative-tech`)
    - Focus: Web infrastructure, mobile engineering, applied AI integration, and production systems.
    - Tracks:
+     - SWE-100: AI-Optimized Programming & Coding — One-Off Freshman Trial Run, 8 Weeks, ₦20,000 Launch Bonus, public registration open through January 28 only (`/programs/creative-tech/ai-optimized-programming`)
      - SWE-101: Full-Stack Web Engineering (`/programs/creative-tech/full-stack-web`)
      - SWE-102: Mobile App Engineering (`/programs/creative-tech/mobile-app-engineering`)
      - SWE-103: Applied AI & Intelligent Systems (`/programs/creative-tech/applied-ai-systems`)
@@ -54,7 +55,8 @@ NIT7ER Academy is the educational and apprenticeship division of NIT7ER Studio (
 4. Phase 04: Capstone Defense & Deployment (Public architecture defense, production deployment, studio alumni induction)
 
 ## Admissions & Sprints
-- Admissions Model: 3-step diagnostic intake (`/apply`), rolling cohort admissions, merit-screened.
+- Cohort Schedule: All cohorts are open for registration through January 28, 2027 (23:59:59 WAT), with classes beginning January 20, 2027. After January 28, public registration automatically flips to Next Cohort Waitlist and the one-off SWE-100 Freshman trial track closes to registered, vetted ongoing students only.
+- Admissions Model: 3-step diagnostic intake (`/apply`), cohort admissions, merit-screened.
 - Credential Awarded: Verified Capstone Architecture Defense.
 - Direct Contact / WhatsApp Admissions Hotline: +234 707 076 3135 (https://wa.me/2347070763135)
 - Email: qaasimkids6@gmail.com

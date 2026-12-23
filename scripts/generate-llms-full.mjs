@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { FACULTIES, FOUNDER_INFO, STUDIO_TEAM } from '../src/data/academyData.ts';
+import { COHORT_SCHEDULE, FACULTIES, FOUNDER_INFO, STUDIO_TEAM } from '../src/data/academyData.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,8 +36,10 @@ STUDIO_TEAM.forEach(member => {
   Statement: "${member.quote}"\n`;
 });
 
+const totalPrograms = FACULTIES.reduce((acc, f) => acc + f.programs.length, 0);
+
 out += `\n================================================================================
-ACADEMIC CATALOG: 4 FACULTIES & 12 SPECIALIZED PROGRAMS
+ACADEMIC CATALOG: 4 FACULTIES & ${totalPrograms} SPECIALIZED PROGRAMS
 ================================================================================\n`;
 
 FACULTIES.forEach(faculty => {
@@ -57,7 +59,15 @@ Programs in this Faculty:
 PROGRAM [${prog.code}]: ${prog.title}
 --------------------------------------------------------------------------------
 Tagline: ${prog.tagline}
-Duration: ${prog.duration} | Level: ${prog.level} | Format: ${prog.format}
+Duration: ${prog.duration} | Level: ${prog.level} | Format: ${prog.format}${
+      prog.tuitionOverride
+        ? `\nPromotional Tuition: ${prog.tuitionOverride.ngn} (${prog.tuitionOverride.usd}) — ${prog.tuitionOverride.badge || 'Special Offer'}`
+        : ''
+    }${
+      prog.trialOnly
+        ? `\nTrial Availability: One-off Freshman trial run — public registration closes ${COHORT_SCHEDULE.registrationCloses} (${prog.publicUntil}); enrolled & vetted students only thereafter.`
+        : ''
+    }
 Target Audience: ${prog.targetAudience}
 Description: ${prog.description}
 
@@ -89,6 +99,8 @@ ${prog.weeklyPhases.map(w => `  Phase ${w.phase} (${w.weeks}) — ${w.title}:
 out += `\n================================================================================
 ADMISSIONS & INTAKE PROCESS
 ================================================================================
+Cohort Schedule: ${COHORT_SCHEDULE.openSummary}
+Automatic Expiry: After ${COHORT_SCHEDULE.registrationCloses} (${COHORT_SCHEDULE.registrationDeadlineIso}), public admissions switch to Next Cohort Waitlist and one-off trial courses (SWE-100) restrict access to registered, vetted ongoing students only.
 Step 1: Track & Program Selection (via https://nit7er-academy.vercel.app/apply)
 Step 2: Candidate Diagnostic Assessment & Experience Profile
 Step 3: Verification & Admissions Queue Allocation

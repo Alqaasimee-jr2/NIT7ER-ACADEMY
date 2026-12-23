@@ -1,13 +1,20 @@
 import { NextResponse } from 'next/server';
-import { FACULTIES } from '@/data/academyData';
+import { getCohortSnapshot } from '@/data/academyData';
 
 export async function GET() {
+  const snapshot = getCohortSnapshot(new Date());
+
   const curriculumData = {
     institution: 'NIT7ER Academy',
-    version: '2026.1',
-    totalFaculties: FACULTIES.length,
-    totalPrograms: FACULTIES.reduce((acc, f) => acc + f.programs.length, 0),
-    faculties: FACULTIES.map((faculty) => ({
+    version: '2026.2',
+    registrationOpen: snapshot.registrationOpen,
+    cohortSchedule: {
+      ...snapshot.schedule,
+      deadlineIso: snapshot.deadlineIso,
+    },
+    totalFaculties: snapshot.publicFaculties.length,
+    totalPrograms: snapshot.totalPublicPrograms,
+    faculties: snapshot.publicFaculties.map((faculty) => ({
       id: faculty.id,
       number: faculty.number,
       title: faculty.title,
@@ -25,6 +32,8 @@ export async function GET() {
         format: prog.format,
         targetAudience: prog.targetAudience,
         description: prog.description,
+        trialOnly: Boolean(prog.trialOnly),
+        tuitionOverride: prog.tuitionOverride ?? null,
         learningOutcomes: prog.learningOutcomes,
         modulesCount: prog.modules.length,
         modules: prog.modules.map((m, idx) => ({
@@ -47,7 +56,7 @@ export async function GET() {
     status: 200,
     headers: {
       'Content-Type': 'application/json',
-      'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
     },
   });
 }

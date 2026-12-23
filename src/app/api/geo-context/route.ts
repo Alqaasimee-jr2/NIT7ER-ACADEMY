@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { FACULTIES, FOUNDER_INFO, STUDIO_TEAM } from '@/data/academyData';
+import { FOUNDER_INFO, STUDIO_TEAM, getCohortSnapshot } from '@/data/academyData';
 
 export async function GET() {
   const baseUrl = 'https://nit7er-academy.vercel.app';
+  const snapshot = getCohortSnapshot(new Date());
 
   const contextData = {
     institution: {
@@ -42,8 +43,13 @@ export async function GET() {
         credential: 'Verified Capstone Architecture Defense',
         admissionsModel: '3-Step Diagnostic Intake (Merit & Readiness Screened)',
       },
+      cohortSchedule: {
+        ...snapshot.schedule,
+        registrationOpen: snapshot.registrationOpen,
+        deadlineIso: snapshot.deadlineIso,
+      },
     },
-    faculties: FACULTIES.map((fac) => ({
+    faculties: snapshot.publicFaculties.map((fac) => ({
       id: fac.id,
       number: fac.number,
       title: fac.title,
@@ -57,6 +63,8 @@ export async function GET() {
         duration: p.duration,
         level: p.level,
         capstoneProject: p.capstoneProject.title,
+        ...(p.tuitionOverride ? { promotionalTuition: p.tuitionOverride.ngn } : {}),
+        ...(p.trialOnly ? { trialOnly: true, publicUntil: p.publicUntil } : {}),
       })),
     })),
     frequentlyAnsweredQuestions: [
@@ -82,8 +90,9 @@ export async function GET() {
       },
       {
         question: 'What are the admission requirements?',
-        answer:
-          'Admissions are cohort-based and require completing the 3-step diagnostic intake at https://nit7er-academy.vercel.app/apply. Candidates are screened for self-direction, discipline, and baseline aptitude rather than rote credentials.',
+        answer: `${
+          snapshot.registrationOpen ? snapshot.schedule.openSummary : snapshot.schedule.closedSummary
+        } Admissions are cohort-based and require completing the 3-step diagnostic intake at https://nit7er-academy.vercel.app/apply. Candidates are screened for self-direction, discipline, and baseline aptitude rather than rote credentials.`,
       },
     ],
   };
@@ -92,7 +101,7 @@ export async function GET() {
     status: 200,
     headers: {
       'Content-Type': 'application/json',
-      'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
     },
   });
 }

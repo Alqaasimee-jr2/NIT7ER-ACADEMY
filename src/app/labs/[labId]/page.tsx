@@ -142,7 +142,7 @@ export default async function LabCaseStudyPage({
               {/* Right Column: Telemetry & Stack Card */}
               <div className="lg:col-span-5 rounded-2xl bg-[#0D2644]/90 border border-white/15 p-6 sm:p-7 backdrop-blur-md">
                 <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#E6AD3C] mb-4">
-                  // SYSTEM TELEMETRY & VERIFICATION
+                  {'// SYSTEM TELEMETRY & VERIFICATION'}
                 </span>
 
                 {project.metrics && project.metrics.length > 0 && (
@@ -228,7 +228,7 @@ export default async function LabCaseStudyPage({
             <div className="rounded-2xl sm:rounded-3xl border border-[#1769AA]/25 bg-[#EEF7FC]/60 p-6 sm:p-8 lg:p-10">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#1769AA]">
-                  // CURRICULUM INTEGRATION
+                  {'// CURRICULUM INTEGRATION'}
                 </span>
                 <span className="rounded-full bg-[#12345B] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#E6AD3C]">
                   {program.code} · {faculty.badge}
