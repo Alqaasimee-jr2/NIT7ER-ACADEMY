@@ -5,7 +5,15 @@ import { FOUNDER_INFO } from '@/data/academyData';
 import { GithubIcon, LinkedinIcon, InstagramIcon } from '@/components/Icons';
 import { MessageCircle, ArrowUpRight } from 'lucide-react';
 
-export function Footer() {
+interface FooterProps {
+  totalPublicPrograms?: number;
+  registrationOpen?: boolean;
+}
+
+export function Footer({
+  totalPublicPrograms = 13,
+  registrationOpen = true,
+}: FooterProps) {
   return (
     <footer className="border-t border-[#D9E6F0] bg-white pt-16 pb-12 mt-20">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-12">
@@ -95,7 +103,7 @@ export function Footer() {
               </li>
               <li className="pt-1">
                 <Link href="/programs" className="font-mono text-xs font-bold text-[#1769AA] hover:text-[#12345B] transition-colors">
-                  View All 12 Program Tracks →
+                  View All {totalPublicPrograms} Program Tracks →
                 </Link>
               </li>
             </ul>
@@ -138,7 +146,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/apply" className="font-bold text-[#12345B] hover:text-[#1769AA] transition-colors">
-                  Apply for Admission
+                  {registrationOpen ? 'Apply for Jan 20 Cohort (Closes Jan 28)' : 'Join Next Cohort Waitlist'}
                 </Link>
               </li>
               <li>

@@ -2,17 +2,21 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { FACULTIES } from '@/data/academyData';
+import { FACULTIES, type Faculty } from '@/data/academyData';
 
-const TICKER_ITEMS = FACULTIES.flatMap((faculty) =>
-  faculty.programs.map((program) => ({
-    code: program.code,
-    title: program.title,
-    href: `/programs/${faculty.id}/${program.id}`,
-  }))
-);
+interface MarqueeTickerProps {
+  faculties?: Faculty[];
+}
 
-export function MarqueeTicker() {
+export function MarqueeTicker({ faculties = FACULTIES }: MarqueeTickerProps) {
+  const tickerItems = faculties.flatMap((faculty) =>
+    faculty.programs.map((program) => ({
+      code: program.code,
+      title: program.title,
+      href: `/programs/${faculty.id}/${program.id}`,
+    }))
+  );
+
   return (
     <div
       className="relative w-full bg-[#EEF7FC] border-y border-[#D9E6F0] py-2.5 overflow-hidden select-none"
@@ -23,7 +27,7 @@ export function MarqueeTicker() {
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-16 bg-gradient-to-l from-[#EEF7FC] to-transparent" />
 
       <div className="marquee-track flex items-center gap-8 sm:gap-10">
-        {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
+        {[...tickerItems, ...tickerItems].map((item, idx) => (
           <Link
             key={`${item.code}-${idx}`}
             href={item.href}

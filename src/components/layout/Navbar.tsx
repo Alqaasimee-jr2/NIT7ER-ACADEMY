@@ -15,7 +15,11 @@ const NAV_LINKS = [
   { href: '/contact', label: 'Contact' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  registrationOpen?: boolean;
+}
+
+export function Navbar({ registrationOpen = true }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -109,7 +113,7 @@ export function Navbar() {
             onClick={() => handleNavClick('/apply')}
             className="inline-flex items-center justify-center rounded-full bg-[#12345B] px-5 py-2.5 text-xs font-bold tracking-wider text-white uppercase shadow-sm hover:bg-[#1769AA] transition-all whitespace-nowrap"
           >
-            Start Intake
+            {registrationOpen ? 'Start Intake' : 'Join Waitlist'}
           </Link>
         </div>
 
@@ -131,7 +135,7 @@ export function Navbar() {
             onClick={() => handleNavClick('/apply')}
             className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#12345B] px-4 py-2 text-xs font-semibold tracking-wider text-white uppercase shadow-sm hover:bg-[#1769AA] transition-all"
           >
-            Apply
+            {registrationOpen ? 'Apply' : 'Waitlist'}
           </Link>
 
           <button
@@ -214,7 +218,7 @@ export function Navbar() {
                 onClick={() => handleNavClick('/apply')}
                 className="flex-1 flex items-center justify-center rounded-xl bg-[#12345B] py-3.5 px-4 text-xs font-bold tracking-wider text-white uppercase hover:bg-[#1769AA] transition-colors"
               >
-                Start Intake Application →
+                {registrationOpen ? 'Start Intake Application →' : 'Join Next Cohort Waitlist →'}
               </Link>
               <a
                 href={FOUNDER_INFO.studioUrl}

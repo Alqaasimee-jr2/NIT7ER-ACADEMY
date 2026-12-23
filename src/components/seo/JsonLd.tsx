@@ -1,7 +1,12 @@
 import React from 'react';
-import { FACULTIES, FOUNDER_INFO, STUDIO_TEAM } from '@/data/academyData';
+import { COHORT_SCHEDULE, FACULTIES, FOUNDER_INFO, STUDIO_TEAM, type Faculty } from '@/data/academyData';
 
-export function JsonLd() {
+interface JsonLdProps {
+  faculties?: Faculty[];
+  registrationOpen?: boolean;
+}
+
+export function JsonLd({ faculties = FACULTIES, registrationOpen = true }: JsonLdProps) {
   const baseUrl = 'https://nit7er-academy.vercel.app';
 
   // 1. Educational Organization linked to Parent Franchise Organization
@@ -76,8 +81,8 @@ export function JsonLd() {
     sameAs: member.url ? [member.url] : [],
   }));
 
-  // 3. Enriched Course Schema for all 12 Programs
-  const courseSchemas = FACULTIES.flatMap((faculty) =>
+  // 3. Enriched Course Schema for all currently public programs
+  const courseSchemas = faculties.flatMap((faculty) =>
     faculty.programs.map((prog) => ({
       '@context': 'https://schema.org',
       '@type': 'Course',
@@ -96,6 +101,7 @@ export function JsonLd() {
         '@type': 'CourseInstance',
         courseMode: 'Blended / Studio Sprints',
         courseWorkload: prog.duration,
+        ...(registrationOpen ? { startDate: COHORT_SCHEDULE.classesStartIso } : {}),
       },
       occupationalCredentialAwarded: 'Verified Capstone Architecture Defense',
       syllabusSections: prog.modules.map((m, idx) => ({
@@ -105,8 +111,17 @@ export function JsonLd() {
       })),
       offers: {
         '@type': 'Offer',
-        category: 'Intake Admission',
-        availability: 'https://schema.org/InStock',
+        category: registrationOpen ? 'Intake Admission' : 'Next Cohort Waitlist',
+        availability: registrationOpen
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/PreOrder',
+        ...(prog.tuitionOverride
+          ? {
+              price: prog.tuitionOverride.ngn.replace(/[^0-9]/g, ''),
+              priceCurrency: 'NGN',
+              validThrough: COHORT_SCHEDULE.registrationDeadlineIso,
+            }
+          : {}),
         url: `${baseUrl}/apply?track=${faculty.id}&program=${prog.id}`,
       },
     }))
@@ -155,7 +170,9 @@ export function JsonLd() {
         name: 'What are the admission requirements and intake process?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Admissions are cohort-based with rolling evaluations. Prospective candidates complete the 3-step diagnostic intake at https://nit7er-academy.vercel.app/apply, where background, ambition, and problem-solving readiness are assessed.',
+          text: `${
+            registrationOpen ? COHORT_SCHEDULE.openSummary : COHORT_SCHEDULE.closedSummary
+          } Prospective candidates complete the 3-step diagnostic intake at https://nit7er-academy.vercel.app/apply, where background, ambition, and problem-solving readiness are assessed.`,
         },
       },
     ],

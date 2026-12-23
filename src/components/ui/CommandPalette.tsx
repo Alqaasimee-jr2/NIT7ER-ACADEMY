@@ -2,9 +2,17 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { FACULTIES, LAB_PROJECTS, STUDIO_TEAM } from '@/data/academyData';
+import { FACULTIES, LAB_PROJECTS, STUDIO_TEAM, type Faculty } from '@/data/academyData';
 
-export function CommandPalette() {
+interface CommandPaletteProps {
+  faculties?: Faculty[];
+  registrationOpen?: boolean;
+}
+
+export function CommandPalette({
+  faculties = FACULTIES,
+  registrationOpen = true,
+}: CommandPaletteProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const router = useRouter();
@@ -31,18 +39,28 @@ export function CommandPalette() {
   }, []);
 
   const allItems = useMemo(() => {
+    const totalPrograms = faculties.reduce((acc, f) => acc + f.programs.length, 0);
+
     const pages = [
       { id: 'page-home', title: 'Academy Home', category: 'Page', href: '/', sub: 'Main Institutional Overview' },
-      { id: 'page-programs', title: 'Faculties & Programs', category: 'Page', href: '/programs', sub: '4 Core Faculties & 12 Specialized Tracks' },
+      { id: 'page-programs', title: 'Faculties & Programs', category: 'Page', href: '/programs', sub: `4 Core Faculties & ${totalPrograms} Specialized Tracks` },
       { id: 'page-labs', title: 'Incubated Studio Labs', category: 'Page', href: '/labs', sub: 'Production Proof & Deployed Systems' },
       { id: 'page-flow7', title: 'Flow7 Focus Simulator', category: 'Interactive Lab', href: '/flow7', sub: '90-Minute Ultradian Rhythm & Reality Logging Engine' },
       { id: 'page-team', title: 'Leadership & Faculty Directors', category: 'Page', href: '/team', sub: 'Meet the Architects Behind NIT7ER' },
       { id: 'page-about', title: 'Philosophy & Manifesto', category: 'Page', href: '/about', sub: 'Competence Over Credentials' },
       { id: 'page-contact', title: 'Direct Studio Channel', category: 'Page', href: '/contact', sub: 'Inquiries, Partnerships & Corporate Training' },
-      { id: 'page-apply', title: 'Start Cohort Intake', category: 'Admissions', href: '/apply', sub: 'Diagnostic Application Portal' },
+      {
+        id: 'page-apply',
+        title: registrationOpen ? 'Start Cohort Intake (Closes Jan 28)' : 'Join Next Cohort Waitlist',
+        category: 'Admissions',
+        href: '/apply',
+        sub: registrationOpen
+          ? 'Classes Start Jan 20 • Diagnostic Application Portal'
+          : 'Jan 20 Cohort Closed • Next Cohort Waitlist Portal',
+      },
     ];
 
-    const faculties = FACULTIES.map((f) => ({
+    const facultyItems = faculties.map((f) => ({
       id: `fac-${f.id}`,
       title: `${f.badge}: ${f.title}`,
       category: 'Faculty',
@@ -50,13 +68,13 @@ export function CommandPalette() {
       sub: f.subtitle,
     }));
 
-    const programs = FACULTIES.flatMap((f) =>
+    const programs = faculties.flatMap((f) =>
       f.programs.map((p) => ({
         id: `prog-${p.id}`,
         title: `${p.code}: ${p.title}`,
         category: 'Program',
         href: `/programs/${f.id}/${p.id}`,
-        sub: `${f.badge} • ${p.duration} • ${p.level}`,
+        sub: `${f.badge} • ${p.duration} • ${p.level}${p.tuitionOverride ? ` • ${p.tuitionOverride.ngn}` : ''}`,
       }))
     );
 
@@ -76,8 +94,8 @@ export function CommandPalette() {
       sub: `${m.role} • ${m.discipline}`,
     }));
 
-    return [...pages, ...faculties, ...programs, ...labs, ...directors];
-  }, []);
+    return [...pages, ...facultyItems, ...programs, ...labs, ...directors];
+  }, [faculties, registrationOpen]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

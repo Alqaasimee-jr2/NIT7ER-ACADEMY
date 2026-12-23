@@ -6,6 +6,7 @@ import { MarqueeTicker } from '@/components/layout/MarqueeTicker';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import { ScrollToTop, NavigationScrollReset } from '@/components/ui/QuickUtils';
+import { getLiveCohortSnapshot } from '@/lib/cohortServer';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
@@ -98,28 +99,39 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const snapshot = await getLiveCohortSnapshot();
+
   return (
     <html
       lang="en"
       className={`${fontDisplay.variable} ${fontSans.variable} ${fontMono.variable}`}
     >
       <head>
-        <JsonLd />
+        <JsonLd
+          faculties={snapshot.publicFaculties}
+          registrationOpen={snapshot.registrationOpen}
+        />
       </head>
       <body className="min-h-screen bg-[#FAFCFE] text-[#1F2937] font-sans antialiased flex flex-col selection:bg-[#EEF7FC] selection:text-[#12345B]">
         <NavigationScrollReset />
-        <Navbar />
-        <MarqueeTicker />
+        <Navbar registrationOpen={snapshot.registrationOpen} />
+        <MarqueeTicker faculties={snapshot.publicFaculties} />
         <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-12 lg:py-16 space-y-14 sm:space-y-20">
           {children}
         </main>
-        <Footer />
-        <CommandPalette />
+        <Footer
+          totalPublicPrograms={snapshot.totalPublicPrograms}
+          registrationOpen={snapshot.registrationOpen}
+        />
+        <CommandPalette
+          faculties={snapshot.publicFaculties}
+          registrationOpen={snapshot.registrationOpen}
+        />
         <ScrollToTop />
         <Analytics />
         <SpeedInsights />
