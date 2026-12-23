@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, HelpCircle, ArrowRight, ExternalLink, ShieldCheck } from 'lucide-react';
-import { FOUNDER_INFO } from '@/data/academyData';
+import { COHORT_SCHEDULE, FOUNDER_INFO } from '@/data/academyData';
 
 interface FAQItem {
   question: string;
@@ -15,7 +15,11 @@ interface FAQItem {
   };
 }
 
-export function FAQAccordion() {
+interface FAQAccordionProps {
+  registrationOpen?: boolean;
+}
+
+export function FAQAccordion({ registrationOpen = true }: FAQAccordionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const faqs: FAQItem[] = [
@@ -54,10 +58,13 @@ export function FAQAccordion() {
     {
       category: 'ADMISSIONS // PREREQUISITES',
       question: 'What are the admission requirements and who is this built for?',
-      answer:
-        'NIT7ER Academy is built for self-driven individuals: aspiring software engineers, creative technologists, systems architects, and technical writers who crave mastery over superficial certificates. Prerequisites depend on the track: foundational faculties welcome ambitious beginners, while advanced engineering tracks require baseline programming aptitude screened through our 3-step diagnostic intake.',
+      answer: `${
+        registrationOpen ? COHORT_SCHEDULE.openSummary : COHORT_SCHEDULE.closedSummary
+      } NIT7ER Academy is built for self-driven individuals: aspiring software engineers, creative technologists, systems architects, and technical writers who crave mastery over superficial certificates. Prerequisites depend on the track: freshman and foundational tracks welcome ambitious beginners, while advanced engineering tracks require baseline programming aptitude screened through our 3-step diagnostic intake.`,
       link: {
-        label: 'Start Diagnostic Intake ↗',
+        label: registrationOpen
+          ? 'Start Diagnostic Intake (Closes Jan 28) ↗'
+          : 'Join Next Cohort Waitlist ↗',
         href: '/apply',
       },
     },

@@ -1,9 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
-import { FACULTIES } from '@/data/academyData';
+import { FACULTIES, type Faculty } from '@/data/academyData';
 import { Cpu, Brain, PenTool, Monitor, ArrowRight, Clock, Layers } from 'lucide-react';
 
-export function FacultyOverviewGrid() {
+interface FacultyOverviewGridProps {
+  faculties?: Faculty[];
+}
+
+export function FacultyOverviewGrid({ faculties = FACULTIES }: FacultyOverviewGridProps) {
+  const totalPrograms = faculties.reduce((acc, f) => acc + f.programs.length, 0);
   const getFacultyIcon = (id: string) => {
     switch (id) {
       case 'creative-tech':
@@ -32,7 +37,7 @@ export function FacultyOverviewGrid() {
             4 Foundational Faculties
           </h2>
           <p className="text-xs sm:text-sm text-[#64748B] max-w-xl mt-0.5">
-            12 specialized tracks designed for builders who want deep practical competence, focus stamina, and clear technical prose.
+            {totalPrograms} specialized tracks designed for builders who want deep practical competence, focus stamina, and clear technical prose.
           </p>
         </div>
         <Link
@@ -46,7 +51,7 @@ export function FacultyOverviewGrid() {
 
       {/* 4 Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {FACULTIES.map((fac) => (
+        {faculties.map((fac) => (
           <div
             key={fac.id}
             className="technical-border curve-soft p-5 bg-white border border-[#D9E6F0] hover:border-[#1769AA] rounded-2xl flex flex-col justify-between space-y-4 shadow-xs transition-all group"

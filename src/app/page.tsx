@@ -9,8 +9,12 @@ import { LabsShowcase } from '@/components/ui/LabsShowcase';
 import { EnrollmentRoadmap } from '@/components/ui/EnrollmentRoadmap';
 import { FounderManifesto } from '@/components/ui/FounderManifesto';
 import { FAQAccordion } from '@/components/ui/FAQAccordion';
+import { getLiveCohortSnapshot } from '@/lib/cohortServer';
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { registrationOpen, publicFaculties, totalPublicPrograms, schedule } =
+    await getLiveCohortSnapshot();
+
   return (
     <div className="space-y-12 sm:space-y-16">
       {/* ========================================================= */}
@@ -47,7 +51,7 @@ export default function HomePage() {
                 href="/apply"
                 className="btn-press inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[#12345B] hover:bg-[#1769AA] text-white font-mono font-bold text-xs sm:text-sm tracking-tight rounded-full transition-all shadow-md border border-[#12345B]"
               >
-                <span>START DIAGNOSTIC INTAKE</span>
+                <span>{registrationOpen ? 'START DIAGNOSTIC INTAKE' : 'JOIN NEXT COHORT WAITLIST'}</span>
                 <ArrowRight className="w-4 h-4 text-[#E6AD3C] shrink-0" />
               </Link>
               <Link
@@ -72,7 +76,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-[#1769AA] shrink-0">
                   <span className="w-2 h-2 rounded-full bg-[#E6AD3C] pulse-ring"></span>
-                  <span>Active Session</span>
+                  <span>{registrationOpen ? 'Intake Open · Jan 20' : 'Cohort In Session'}</span>
                 </div>
               </div>
 
@@ -90,7 +94,9 @@ export default function HomePage() {
 
               <div className="pt-3 border-t border-[#D5E3EF]/80 flex items-center justify-between gap-2 text-xs font-mono text-[#4A607A]">
                 <span>Systems • Mind • Code</span>
-                <span className="text-[#12345B] font-bold">2026/2027 Cohort</span>
+                <span className="text-[#12345B] font-bold">
+                  {registrationOpen ? schedule.openShortBadge : schedule.closedShortBadge}
+                </span>
               </div>
             </div>
           </div>
@@ -100,12 +106,12 @@ export default function HomePage() {
       {/* ========================================================= */}
       {/* 2. STAT COUNTER METRICS STRIP                             */}
       {/* ========================================================= */}
-      <StatCounter />
+      <StatCounter programCount={totalPublicPrograms} />
 
       {/* ========================================================= */}
       {/* 3. THE 4 FOUNDATIONAL FACULTIES (INTERACTIVE SWITCHER)    */}
       {/* ========================================================= */}
-      <FacultyTabs />
+      <FacultyTabs faculties={publicFaculties} registrationOpen={registrationOpen} />
 
       {/* ========================================================= */}
       {/* 4. INCUBATED LABS & PROOF OF WORK                         */}
@@ -125,7 +131,7 @@ export default function HomePage() {
       {/* ========================================================= */}
       {/* 7. KNOWLEDGE BASE & COMPARATIVE TRUST FAQ                 */}
       {/* ========================================================= */}
-      <FAQAccordion />
+      <FAQAccordion registrationOpen={registrationOpen} />
 
       {/* ========================================================= */}
       {/* 8. ADMISSIONS INTAKE ACTIVE BANNER                        */}
@@ -139,13 +145,17 @@ export default function HomePage() {
         <div className="space-y-2 max-w-xl relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-white text-[10px] sm:text-[11px] font-mono font-bold border border-white/20">
             <span className="w-2 h-2 rounded-full bg-[#E6AD3C] pulse-ring shrink-0"></span>
-            <span>ADMISSIONS INTAKE ACTIVE</span>
+            <span>
+              {registrationOpen
+                ? `ADMISSIONS OPEN UNTIL ${schedule.registrationCloses.toUpperCase()} · CLASSES START ${schedule.classesStart.toUpperCase()}`
+                : 'JAN 20 COHORT REGISTRATION CLOSED · WAITLIST OPEN'}
+            </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
             Ready to Build Systems That Stand Up to Reality?
           </h2>
           <p className="text-xs sm:text-sm text-[#EEF7FC] leading-relaxed">
-            Applications for the upcoming cohort are open. Select your program and complete the diagnostic intake.
+            {registrationOpen ? schedule.openSummary : schedule.closedSummary}
           </p>
         </div>
 
@@ -153,7 +163,7 @@ export default function HomePage() {
           href="/apply"
           className="btn-press inline-flex items-center justify-center gap-2.5 w-full md:w-auto px-6 py-3.5 bg-[#E6AD3C] hover:bg-[#F5C842] text-[#12345B] font-mono font-bold text-xs sm:text-sm rounded-full shadow-md transition-colors shrink-0 relative z-10"
         >
-          <span>START DIAGNOSTIC INTAKE</span>
+          <span>{registrationOpen ? 'START DIAGNOSTIC INTAKE' : 'JOIN NEXT COHORT WAITLIST'}</span>
           <ArrowRight className="w-4 h-4 text-[#12345B] shrink-0" />
         </Link>
       </section>

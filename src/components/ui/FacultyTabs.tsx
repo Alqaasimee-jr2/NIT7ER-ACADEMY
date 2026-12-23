@@ -13,9 +13,18 @@ import {
   ComputerEducationDiagram,
 } from '@/components/illustrations/FacultyDiagrams';
 
-export function FacultyTabs() {
-  const [activeTab, setActiveTab] = useState<string>(FACULTIES[0].id);
-  const currentFaculty: Faculty = FACULTIES.find((f) => f.id === activeTab) || FACULTIES[0];
+interface FacultyTabsProps {
+  faculties?: Faculty[];
+  registrationOpen?: boolean;
+}
+
+export function FacultyTabs({
+  faculties = FACULTIES,
+  registrationOpen = true,
+}: FacultyTabsProps) {
+  const [activeTab, setActiveTab] = useState<string>(faculties[0].id);
+  const currentFaculty: Faculty = faculties.find((f) => f.id === activeTab) || faculties[0];
+  const totalPrograms = faculties.reduce((acc, f) => acc + f.programs.length, 0);
 
   // Selected program within active faculty
   const [selectedProgramId, setSelectedProgramId] = useState<string>(
@@ -32,7 +41,7 @@ export function FacultyTabs() {
 
   const handleFacultyChange = (facultyId: string) => {
     setActiveTab(facultyId);
-    const targetFac = FACULTIES.find((f) => f.id === facultyId) || FACULTIES[0];
+    const targetFac = faculties.find((f) => f.id === facultyId) || faculties[0];
     setSelectedProgramId(targetFac.programs[0]?.id || '');
   };
 
@@ -59,7 +68,7 @@ export function FacultyTabs() {
             Academic Architecture
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#12345B] tracking-tight mt-2">
-            4 Faculties &amp; 12 Specialized Programs
+            4 Faculties &amp; {totalPrograms} Specialized Programs
           </h2>
           <p className="text-sm sm:text-base text-[#4A607A] max-w-2xl mt-1">
             Select a foundational discipline to inspect its architectural blueprint, specialized program syllabi, and capstone requirements.
@@ -69,14 +78,14 @@ export function FacultyTabs() {
           href="/programs"
           className="gold-link inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold text-[#12345B] shrink-0"
         >
-          <span>VIEW FULL CATALOG (12 TRACKS)</span>
+          <span>VIEW FULL CATALOG ({totalPrograms} TRACKS)</span>
           <ArrowRight className="w-4 h-4 text-[#E6AD3C]" />
         </Link>
       </div>
 
       {/* Tabs Selector Bar (2x2 on tablet, 4 cols on desktop) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {FACULTIES.map((fac) => {
+        {faculties.map((fac) => {
           const isActive = fac.id === activeTab;
           return (
             <button
@@ -192,7 +201,15 @@ export function FacultyTabs() {
           </div>
 
           {/* Program Pills */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div
+            className={`grid grid-cols-1 gap-4 ${
+              currentFaculty.programs.length === 4
+                ? 'md:grid-cols-2 xl:grid-cols-4'
+                : currentFaculty.programs.length === 2
+                  ? 'md:grid-cols-2'
+                  : 'md:grid-cols-3'
+            }`}
+          >
             {currentFaculty.programs.map((prog) => {
               const isProgActive = prog.id === activeProgram.id;
               return (
@@ -219,6 +236,11 @@ export function FacultyTabs() {
                         </span>
                       </div>
                     </div>
+                    {prog.tuitionOverride && (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 bg-[#E6AD3C]/20 border border-[#E6AD3C]/50 text-[#12345B] font-mono font-bold rounded-full w-fit">
+                        {prog.tuitionOverride.ngn} · Trial Bonus
+                      </span>
+                    )}
                     <h4 className="font-display text-sm sm:text-base font-bold text-[#12345B] leading-snug">
                       {prog.title}
                     </h4>
@@ -295,7 +317,7 @@ export function FacultyTabs() {
                   href={`/apply?track=${currentFaculty.id}&program=${activeProgram.id}`}
                   className="btn-press inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#12345B] hover:bg-[#1769AA] text-white text-xs font-bold font-mono rounded-full transition-colors shadow-sm"
                 >
-                  <span>APPLY FOR {activeProgram.code}</span>
+                  <span>{registrationOpen ? `APPLY FOR ${activeProgram.code}` : `WAITLIST ${activeProgram.code}`}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#E6AD3C] shrink-0" />
                 </Link>
               </div>
@@ -356,7 +378,7 @@ export function FacultyTabs() {
               href={`/apply?track=${currentFaculty.id}`}
               className="btn-press inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#12345B] hover:bg-[#1769AA] text-white text-xs sm:text-sm font-bold font-mono rounded-full transition-colors shadow-sm"
             >
-              <span>APPLY FOR FACULTY {currentFaculty.number}</span>
+              <span>{registrationOpen ? `APPLY FOR FACULTY ${currentFaculty.number}` : `WAITLIST FACULTY ${currentFaculty.number}`}</span>
               <ArrowRight className="w-4 h-4 text-[#E6AD3C] shrink-0" />
             </Link>
           </div>

@@ -3,10 +3,20 @@
 import React from 'react';
 import { ACADEMY_METRICS } from '@/data/academyData';
 
-export function StatCounter() {
+interface StatCounterProps {
+  programCount?: number;
+}
+
+export function StatCounter({ programCount }: StatCounterProps) {
+  const metrics = ACADEMY_METRICS.map((metric) =>
+    metric.label === 'Specialized Programs' && typeof programCount === 'number'
+      ? { ...metric, value: String(programCount) }
+      : metric
+  );
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-      {ACADEMY_METRICS.map((metric, idx) => (
+      {metrics.map((metric, idx) => (
         <div
           key={metric.label}
           className="technical-border curve-soft p-5 sm:p-6 bg-white space-y-2 hover:border-[#1769AA] transition-all hover:-translate-y-0.5"
