@@ -13,8 +13,15 @@ import type {
   PortalSubmission,
 } from '@/lib/portal/types';
 
-async function StudentPortalGate() {
-  const ctx = await getPortalAuthContext();
+async function StudentPortalGate({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<{ preview?: string }>;
+}) {
+  const [ctx, searchParams] = await Promise.all([
+    getPortalAuthContext(),
+    searchParamsPromise,
+  ]);
 
   if (!ctx.configured) {
     return <PortalSetupGuide />;
@@ -22,6 +29,11 @@ async function StudentPortalGate() {
 
   if (!ctx.user) {
     redirect('/portal/login');
+  }
+
+  // Owner Admin account is strictly Admin-only unless explicitly opening read-only preview from /portal/admin
+  if (ctx.isAdmin && searchParams?.preview !== '1') {
+    redirect('/portal/admin');
   }
 
   const fallbackProfile: PortalProfile = ctx.profile ?? {
@@ -65,10 +77,9 @@ async function StudentPortalGate() {
   let announcements: PortalAnnouncement[] = [];
 
   if (ctx.isAdmin) {
-    const [sessRes, assignRes, subRes, annRes] = await Promise.all([
+    const [sessRes, assignRes, annRes] = await Promise.all([
       db.from('portal_class_sessions').select('*').order('scheduled_at', { ascending: false }),
       db.from('portal_assignments').select('*').order('due_at', { ascending: true }),
-      db.from('portal_submissions').select('*').eq('user_id', ctx.user.id),
       db
         .from('portal_announcements')
         .select('*')
@@ -78,7 +89,7 @@ async function StudentPortalGate() {
 
     sessions = (sessRes.data as PortalClassSession[] | null) ?? [];
     assignments = (assignRes.data as PortalAssignment[] | null) ?? [];
-    submissions = (subRes.data as PortalSubmission[] | null) ?? [];
+    submissions = [];
     announcements = (annRes.data as PortalAnnouncement[] | null) ?? [];
   } else if (enrolledCodes.length > 0) {
     const [sessRes, assignRes, subRes, annRes] = await Promise.all([
@@ -126,7 +137,11 @@ async function StudentPortalGate() {
   );
 }
 
-export default function StudentPortalPage() {
+export default function StudentPortalPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string }>;
+}) {
   return (
     <Suspense
       fallback={
@@ -135,7 +150,7 @@ export default function StudentPortalPage() {
         </div>
       }
     >
-      <StudentPortalGate />
+      <StudentPortalGate searchParamsPromise={searchParams} />
     </Suspense>
   );
 }

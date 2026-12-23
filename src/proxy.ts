@@ -73,6 +73,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // Owner Admin account is strictly Admin-only (routes to /portal/admin unless explicitly previewing ?preview=1)
+  if (pathname === '/portal' && isOwner && searchParams.get('preview') !== '1') {
+    return NextResponse.redirect(new URL('/portal/admin', request.url));
+  }
+
   if (isPortalLogin && user && searchParams.get('mode') !== 'reset') {
     const target = isOwner ? '/portal/admin' : '/portal';
     return NextResponse.redirect(new URL(target, request.url));

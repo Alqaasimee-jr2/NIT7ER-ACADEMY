@@ -86,18 +86,22 @@ export async function getPortalAuthContext(): Promise<PortalAuthContext> {
     }
   }
 
-  const { data: enrollmentRows } = await reader
-    .from('portal_enrollments')
-    .select('*')
-    .eq('user_id', user.id)
-    .eq('status', 'active')
-    .order('enrolled_at', { ascending: true });
-
-  const enrollments = (enrollmentRows as PortalEnrollment[] | null) ?? [];
   const isAdmin = Boolean(
     profile?.role === 'admin' && isOwnerAdminEmail(user.email)
   );
   const isVetted = Boolean(isAdmin || profile?.vetted);
+
+  // Owner Admin is strictly admin-only and never enrolled as a student
+  let enrollments: PortalEnrollment[] = [];
+  if (!isAdmin) {
+    const { data: enrollmentRows } = await reader
+      .from('portal_enrollments')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .order('enrolled_at', { ascending: true });
+    enrollments = (enrollmentRows as PortalEnrollment[] | null) ?? [];
+  }
 
   return {
     configured: true,

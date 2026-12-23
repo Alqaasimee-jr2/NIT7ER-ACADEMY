@@ -928,7 +928,7 @@ export function AdminConsoleClient({
     <div className="space-y-8">
       <Breadcrumbs
         items={[
-          { label: 'Student Portal', href: '/portal' },
+          { label: 'NIT7ER Academy', href: '/' },
           { label: 'Owner Admin Console' },
         ]}
       />
@@ -955,7 +955,7 @@ export function AdminConsoleClient({
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
-            href="/portal"
+            href="/portal?preview=1"
             className="btn-press min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-semibold text-white transition-colors"
           >
             <Eye className="w-4 h-4 text-[#E6AD3C]" aria-hidden="true" />

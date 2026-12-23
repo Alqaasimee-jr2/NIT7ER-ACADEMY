@@ -15,6 +15,12 @@ export async function POST(request: Request) {
   if (!ctx.user) {
     return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   }
+  if (ctx.isAdmin) {
+    return NextResponse.json(
+      { error: 'Admin accounts cannot upload student coursework.' },
+      { status: 403 }
+    );
+  }
   if (!ctx.isVetted) {
     return NextResponse.json(
       { error: 'Your account must be vetted by a Studio Director before submitting work.' },
@@ -61,7 +67,7 @@ export async function POST(request: Request) {
   }
 
   const enrolledCodes = new Set(ctx.enrollments.map((e) => e.program_code));
-  if (!ctx.isAdmin && !enrolledCodes.has(assignment.program_code)) {
+  if (!enrolledCodes.has(assignment.program_code)) {
     return NextResponse.json(
       { error: 'You are not actively enrolled in this track.' },
       { status: 403 }
