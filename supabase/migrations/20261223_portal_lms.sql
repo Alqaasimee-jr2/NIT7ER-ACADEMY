@@ -337,6 +337,31 @@ create policy "Assignments: admin write"
   with check (public.is_portal_admin());
 
 -- portal_submissions
+create or replace function public.guard_student_submission_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_portal_admin() then
+    if new.score is distinct from old.score
+       or new.feedback is distinct from old.feedback
+       or new.graded_at is distinct from old.graded_at
+       or new.graded_by is distinct from old.graded_by
+       or new.status <> 'submitted' then
+      raise exception 'Students cannot modify grades, feedback, or review status.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_student_submission_fields on public.portal_submissions;
+create trigger trg_guard_student_submission_fields
+  before update on public.portal_submissions
+  for each row execute procedure public.guard_student_submission_fields();
+
 drop policy if exists "Submissions: self or admin read" on public.portal_submissions;
 create policy "Submissions: self or admin read"
   on public.portal_submissions for select
@@ -347,6 +372,11 @@ create policy "Submissions: enrolled student insert"
   on public.portal_submissions for insert
   with check (
     auth.uid() = user_id
+    and score is null
+    and feedback is null
+    and graded_at is null
+    and graded_by is null
+    and status = 'submitted'
     and exists (
       select 1
       from public.portal_assignments a
