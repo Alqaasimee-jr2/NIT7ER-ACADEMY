@@ -139,6 +139,12 @@ export default async function ProgramDetailPage({
           </div>
           <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
             <Link
+              href="/portal"
+              className="btn-press inline-flex items-center justify-center gap-2 rounded-full bg-[#E6AD3C] hover:bg-[#F5C842] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-[#12345B] transition-colors"
+            >
+              Sign In to Student Portal →
+            </Link>
+            <Link
               href="/programs"
               className="btn-press inline-flex items-center justify-center gap-2 rounded-full bg-[#12345B] hover:bg-[#1769AA] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors"
             >

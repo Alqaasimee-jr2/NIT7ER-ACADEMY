@@ -109,6 +109,14 @@ export function Navbar({ registrationOpen = true }: NavbarProps) {
           </a>
 
           <Link
+            href="/portal"
+            onClick={() => handleNavClick('/portal')}
+            className="inline-flex items-center justify-center rounded-full border border-[#D5E3EF] bg-[#EEF7FC] px-4 py-2 text-xs font-bold tracking-wider text-[#12345B] uppercase hover:border-[#1769AA] hover:text-[#1769AA] transition-all whitespace-nowrap"
+          >
+            Portal
+          </Link>
+
+          <Link
             href="/apply"
             onClick={() => handleNavClick('/apply')}
             className="inline-flex items-center justify-center rounded-full bg-[#12345B] px-5 py-2.5 text-xs font-bold tracking-wider text-white uppercase shadow-sm hover:bg-[#1769AA] transition-all whitespace-nowrap"
@@ -213,6 +221,13 @@ export function Navbar({ registrationOpen = true }: NavbarProps) {
             </div>
 
             <div className="pt-4 mt-2 border-t border-[#12345B]/10 flex flex-col sm:flex-row gap-2.5">
+              <Link
+                href="/portal"
+                onClick={() => handleNavClick('/portal')}
+                className="flex items-center justify-center rounded-xl border border-[#1769AA]/30 bg-[#EEF7FC] py-3.5 px-4 text-xs font-bold tracking-wider text-[#12345B] uppercase hover:border-[#1769AA] transition-colors"
+              >
+                Student Portal →
+              </Link>
               <Link
                 href="/apply"
                 onClick={() => handleNavClick('/apply')}

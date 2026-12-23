@@ -145,6 +145,12 @@ export function Footer({
                 </Link>
               </li>
               <li>
+                <Link href="/portal" className="font-bold text-[#1769AA] hover:text-[#12345B] transition-colors flex items-center gap-1">
+                  <span>Student &amp; Director Portal</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#E6AD3C] shrink-0" />
+                </Link>
+              </li>
+              <li>
                 <Link href="/apply" className="font-bold text-[#12345B] hover:text-[#1769AA] transition-colors">
                   {registrationOpen ? 'Apply for Jan 20 Cohort (Closes Jan 28)' : 'Join Next Cohort Waitlist'}
                 </Link>

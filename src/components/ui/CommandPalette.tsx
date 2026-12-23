@@ -50,6 +50,13 @@ export function CommandPalette({
       { id: 'page-about', title: 'Philosophy & Manifesto', category: 'Page', href: '/about', sub: 'Competence Over Credentials' },
       { id: 'page-contact', title: 'Direct Studio Channel', category: 'Page', href: '/contact', sub: 'Inquiries, Partnerships & Corporate Training' },
       {
+        id: 'page-portal',
+        title: 'Student & Director Portal',
+        category: 'LMS Portal',
+        href: '/portal',
+        sub: 'Sign in for Homework, Projects, Online Class Links & Grades',
+      },
+      {
         id: 'page-apply',
         title: registrationOpen ? 'Start Cohort Intake (Closes Jan 28)' : 'Join Next Cohort Waitlist',
         category: 'Admissions',
