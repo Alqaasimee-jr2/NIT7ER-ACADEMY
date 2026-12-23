@@ -1,4 +1,10 @@
 import { NextResponse } from 'next/server';
+import {
+  COHORT_SCHEDULE,
+  FACULTIES,
+  isProgramPubliclyVisible,
+  isRegistrationOpen,
+} from '@/data/academyData';
 
 export async function POST(request: Request) {
   let body;
@@ -12,7 +18,19 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { fullName, email, phone, faculty, program, experience, goals, portfolioUrl } = body || {};
+    const now = new Date();
+    const registrationOpen = isRegistrationOpen(now);
+    const {
+      fullName,
+      email,
+      phone,
+      faculty,
+      program,
+      programId,
+      experience,
+      goals,
+      portfolioUrl,
+    } = body || {};
 
     if (!fullName || !email || !faculty) {
       return NextResponse.json(
@@ -21,27 +39,51 @@ export async function POST(request: Request) {
       );
     }
 
+    const matchedProgram = FACULTIES.flatMap((f) => f.programs).find(
+      (p) =>
+        (programId && p.id === programId) ||
+        (typeof program === 'string' &&
+          (program.includes(p.code) ||
+            program.toLowerCase().includes(p.title.toLowerCase())))
+    );
+
+    if (matchedProgram && !isProgramPubliclyVisible(matchedProgram, now)) {
+      return NextResponse.json(
+        {
+          error: `Registration for the one-off ${matchedProgram.code} trial run closed on ${COHORT_SCHEDULE.registrationCloses}. Access is now restricted to registered, vetted ongoing students.`,
+        },
+        { status: 410 }
+      );
+    }
+
+    const intakeType = registrationOpen ? 'january-cohort' : 'next-cohort-waitlist';
+
     // Generate unique institutional registration reference
     const refCode = `NIT7-${Math.floor(100000 + Math.random() * 900000)}`;
 
     // In production, this can send an email via Resend or save to DB.
     console.log('[NIT7ER ACADEMY INTAKE]: New Application Received', {
       refCode,
+      intakeType,
       fullName,
       email,
       phone,
       faculty,
       program: program || 'Comprehensive Track',
+      programId: matchedProgram?.id || programId || null,
       experience,
       goals,
       portfolioUrl,
-      timestamp: new Date().toISOString(),
+      timestamp: now.toISOString(),
     });
 
     return NextResponse.json({
       success: true,
       refCode,
-      message: 'Application successfully registered in NIT7ER intake queue.',
+      intakeType,
+      message: registrationOpen
+        ? 'Application successfully registered in NIT7ER January 20 cohort intake queue.'
+        : 'Registration for the January 20 cohort closed on January 28. Your profile has been added to the NIT7ER next-cohort priority waitlist.',
     });
   } catch (error) {
     console.error('Application API error:', error);
