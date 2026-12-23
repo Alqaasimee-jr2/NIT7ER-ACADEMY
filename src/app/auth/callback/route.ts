@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { isOwnerAdminEmail, isSupabaseConfigured } from '@/lib/supabase/config';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -12,7 +12,14 @@ export async function GET(request: Request) {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(`${origin}${safeNext}`);
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const destination =
+        safeNext === '/portal' && isOwnerAdminEmail(user?.email)
+          ? '/portal/admin'
+          : safeNext;
+      return NextResponse.redirect(`${origin}${destination}`);
     }
   }
 

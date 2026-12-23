@@ -1874,6 +1874,45 @@ export const FOUNDER_INFO = {
   studioUrl: 'https://nit7er.vercel.app',
 };
 
+export const TUITION_PAYMENT_DETAILS = {
+  accountName: 'QAASIM FALADE ABDULLAH ADIGUN',
+  accountNumber: '0937272100',
+  bankName: 'Guaranty Trust Bank (GTBank)',
+  whatsappNumber: '+2347070763135',
+  whatsappDigits: '2347070763135',
+} as const;
+
+export const FACULTY_TUITION_AMOUNT_NGN: Record<string, number> = {
+  'creative-tech': 250000,
+  'cognitive-performance': 120000,
+  'writing-thought-leadership': 150000,
+  'computer-education': 100000,
+};
+
+export function formatNaira(amount: number): string {
+  const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
+  return `₦${safe.toLocaleString('en-NG')}`;
+}
+
+export function getProgramTuitionAmountNgn(programCode: string | null | undefined): number {
+  const normalized = (programCode || '').trim().toUpperCase();
+  for (const faculty of FACULTIES) {
+    const program = faculty.programs.find((p) => p.code.toUpperCase() === normalized);
+    if (program) {
+      if (program.tuitionOverride?.ngn) {
+        const parsed = Number(program.tuitionOverride.ngn.replace(/[^0-9]/g, ''));
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+      return FACULTY_TUITION_AMOUNT_NGN[faculty.id] ?? 100000;
+    }
+  }
+  return 100000;
+}
+
+export function getProgramTuitionLabelNgn(programCode: string | null | undefined): string {
+  return formatNaira(getProgramTuitionAmountNgn(programCode));
+}
+
 export interface TeamMember {
   id: string;
   name: string;

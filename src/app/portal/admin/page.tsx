@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getPortalAuthContext } from '@/lib/portal/auth';
+import { isOwnerAdminEmail } from '@/lib/supabase/config';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { PortalSetupGuide } from '@/components/portal/PortalSetupGuide';
@@ -27,7 +28,7 @@ async function AdminConsoleGate() {
     redirect('/portal/login?next=/portal/admin');
   }
 
-  if (!ctx.isAdmin || !ctx.profile) {
+  if (!ctx.isAdmin || !ctx.profile || !isOwnerAdminEmail(ctx.user.email)) {
     redirect('/portal');
   }
 
@@ -70,13 +71,29 @@ async function AdminConsoleGate() {
       .order('submitted_at', { ascending: false }),
   ]);
 
+  const allProfiles = (profilesRes.data as PortalProfile[] | null) ?? [];
+  const allEnrollments = (enrollRes.data as PortalEnrollment[] | null) ?? [];
+  const allPreapproved = (preRes.data as PortalPreapprovedEmail[] | null) ?? [];
+
+  const adminUserIds = new Set(
+    allProfiles
+      .filter((p) => p.role === 'admin' || isOwnerAdminEmail(p.email))
+      .map((p) => p.id)
+  );
+
+  const studentProfiles = allProfiles.filter((p) => !adminUserIds.has(p.id));
+  const studentEnrollments = allEnrollments.filter((e) => !adminUserIds.has(e.user_id));
+  const studentPreapproved = allPreapproved.filter(
+    (pre) => pre.role !== 'admin' && !isOwnerAdminEmail(pre.email)
+  );
+
   return (
     <AdminConsoleClient
       adminProfile={ctx.profile}
       applications={(appsRes.data as PortalApplication[] | null) ?? []}
-      profiles={(profilesRes.data as PortalProfile[] | null) ?? []}
-      enrollments={(enrollRes.data as PortalEnrollment[] | null) ?? []}
-      preapproved={(preRes.data as PortalPreapprovedEmail[] | null) ?? []}
+      profiles={studentProfiles}
+      enrollments={studentEnrollments}
+      preapproved={studentPreapproved}
       sessions={(sessRes.data as PortalClassSession[] | null) ?? []}
       assignments={(assignRes.data as PortalAssignment[] | null) ?? []}
       announcements={(annRes.data as PortalAnnouncement[] | null) ?? []}

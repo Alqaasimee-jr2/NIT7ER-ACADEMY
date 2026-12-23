@@ -7,6 +7,9 @@ export const PORTAL_LIMITS = {
   MAX_NOTES_LENGTH: 2000,
   MAX_BODY_LENGTH: 8000,
   MAX_FEEDBACK_LENGTH: 2000,
+  MAX_PAYMENT_AMOUNT_NGN: 10_000_000,
+  MAX_PAYMENT_NOTE_LENGTH: 300,
+  VALID_PAYMENT_STATUSES: ['unpaid', 'partial', 'paid', 'scholarship'] as readonly string[],
   ALLOWED_EXTENSIONS: [
     '.pdf',
     '.zip',
@@ -220,4 +223,84 @@ export function validateGradeScore(
     };
   }
   return { ok: true };
+}
+
+export interface PaymentValidationResult {
+  ok: boolean;
+  paymentStatus: 'unpaid' | 'partial' | 'paid' | 'scholarship';
+  amountPaidNgn: number;
+  paymentNote: string | null;
+  error?: string;
+}
+
+export function validatePaymentInput(input: {
+  paymentStatus?: unknown;
+  amountPaidNgn?: unknown;
+  paymentNote?: unknown;
+}): PaymentValidationResult {
+  const rawStatus =
+    typeof input.paymentStatus === 'string' && input.paymentStatus.trim()
+      ? input.paymentStatus.trim().toLowerCase()
+      : 'unpaid';
+
+  if (!PORTAL_LIMITS.VALID_PAYMENT_STATUSES.includes(rawStatus)) {
+    return {
+      ok: false,
+      paymentStatus: 'unpaid',
+      amountPaidNgn: 0,
+      paymentNote: null,
+      error: `Payment status must be one of: ${PORTAL_LIMITS.VALID_PAYMENT_STATUSES.join(', ')}.`,
+    };
+  }
+
+  let amount = 0;
+  if (
+    input.amountPaidNgn !== undefined &&
+    input.amountPaidNgn !== null &&
+    input.amountPaidNgn !== ''
+  ) {
+    const parsed = Number(input.amountPaidNgn);
+    if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) {
+      return {
+        ok: false,
+        paymentStatus: 'unpaid',
+        amountPaidNgn: 0,
+        paymentNote: null,
+        error: 'Amount paid (NGN) must be a whole number.',
+      };
+    }
+    if (parsed < 0 || parsed > PORTAL_LIMITS.MAX_PAYMENT_AMOUNT_NGN) {
+      return {
+        ok: false,
+        paymentStatus: 'unpaid',
+        amountPaidNgn: 0,
+        paymentNote: null,
+        error: `Amount paid must be between 0 and ${PORTAL_LIMITS.MAX_PAYMENT_AMOUNT_NGN.toLocaleString('en-US')} NGN.`,
+      };
+    }
+    amount = parsed;
+  }
+
+  const noteCheck = validateTextLength(
+    typeof input.paymentNote === 'string' ? input.paymentNote : '',
+    PORTAL_LIMITS.MAX_PAYMENT_NOTE_LENGTH,
+    'Payment note',
+    { required: false }
+  );
+  if (!noteCheck.ok) {
+    return {
+      ok: false,
+      paymentStatus: 'unpaid',
+      amountPaidNgn: 0,
+      paymentNote: null,
+      error: noteCheck.error,
+    };
+  }
+
+  return {
+    ok: true,
+    paymentStatus: rawStatus as 'unpaid' | 'partial' | 'paid' | 'scholarship',
+    amountPaidNgn: amount,
+    paymentNote: noteCheck.value || null,
+  };
 }

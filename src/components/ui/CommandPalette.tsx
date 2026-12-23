@@ -51,7 +51,7 @@ export function CommandPalette({
       { id: 'page-contact', title: 'Direct Studio Channel', category: 'Page', href: '/contact', sub: 'Inquiries, Partnerships & Corporate Training' },
       {
         id: 'page-portal',
-        title: 'Student & Director Portal',
+        title: 'Student Portal',
         category: 'LMS Portal',
         href: '/portal',
         sub: 'Sign in for Homework, Projects, Online Class Links & Grades',

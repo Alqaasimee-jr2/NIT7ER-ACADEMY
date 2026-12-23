@@ -26,15 +26,17 @@ export function isSupabaseAdminConfigured(): boolean {
   return Boolean(getSupabaseUrl() && getSupabaseServiceRoleKey());
 }
 
+export const OWNER_ADMIN_EMAIL = 'qaasimkids6@gmail.com';
+
+export function isOwnerAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase() === OWNER_ADMIN_EMAIL;
+}
+
 export function getBootstrapAdminEmails(): string[] {
-  const raw = process.env.PORTAL_ADMIN_EMAILS || 'qaasimkids6@gmail.com';
-  return raw
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+  return [OWNER_ADMIN_EMAIL];
 }
 
 export function isBootstrapAdminEmail(email: string | null | undefined): boolean {
-  if (!email) return false;
-  return getBootstrapAdminEmails().includes(email.trim().toLowerCase());
+  return isOwnerAdminEmail(email);
 }

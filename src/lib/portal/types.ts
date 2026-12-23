@@ -1,5 +1,6 @@
 export type PortalRole = 'student' | 'admin';
 export type EnrollmentStatus = 'active' | 'completed' | 'revoked';
+export type PaymentStatus = 'unpaid' | 'partial' | 'paid' | 'scholarship';
 export type AssignmentType = 'homework' | 'project';
 export type SubmissionStatus = 'submitted' | 'reviewed' | 'needs_revision';
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
@@ -22,6 +23,10 @@ export interface PortalEnrollment {
   program_code: string;
   cohort_label: string;
   status: EnrollmentStatus;
+  payment_status: PaymentStatus;
+  amount_paid_ngn: number;
+  payment_note: string | null;
+  paid_at: string | null;
   enrolled_at: string;
 }
 
@@ -32,6 +37,9 @@ export interface PortalPreapprovedEmail {
   program_codes: string[];
   role: PortalRole;
   cohort_label: string;
+  payment_status: PaymentStatus;
+  amount_paid_ngn: number;
+  payment_note: string | null;
   created_at: string;
 }
 

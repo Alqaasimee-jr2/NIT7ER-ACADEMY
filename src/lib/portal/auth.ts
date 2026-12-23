@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { User } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
-import { isBootstrapAdminEmail, isSupabaseConfigured } from '@/lib/supabase/config';
+import { isOwnerAdminEmail, isSupabaseConfigured } from '@/lib/supabase/config';
 import type { PortalEnrollment, PortalProfile } from '@/lib/portal/types';
 
 export interface PortalAuthContext {
@@ -54,11 +54,11 @@ export async function getPortalAuthContext(): Promise<PortalAuthContext> {
 
   let profile = (profileData as PortalProfile | null) ?? null;
 
-  // Bootstrap admin elevation when service-role key is present and email is in PORTAL_ADMIN_EMAILS
+  // Bootstrap owner admin elevation ONLY for the locked owner email when service-role key is present
   if (
     adminClient &&
     user.email &&
-    isBootstrapAdminEmail(user.email) &&
+    isOwnerAdminEmail(user.email) &&
     (!profile || profile.role !== 'admin' || !profile.vetted)
   ) {
     const normalizedEmail = user.email.trim().toLowerCase();
@@ -94,8 +94,10 @@ export async function getPortalAuthContext(): Promise<PortalAuthContext> {
     .order('enrolled_at', { ascending: true });
 
   const enrollments = (enrollmentRows as PortalEnrollment[] | null) ?? [];
-  const isAdmin = profile?.role === 'admin';
-  const isVetted = Boolean(profile?.vetted || isAdmin);
+  const isAdmin = Boolean(
+    profile?.role === 'admin' && isOwnerAdminEmail(user.email)
+  );
+  const isVetted = Boolean(isAdmin || profile?.vetted);
 
   return {
     configured: true,
@@ -129,11 +131,11 @@ export async function requirePortalAdmin() {
     };
   }
 
-  if (!ctx.isAdmin || !ctx.profile) {
+  if (!ctx.isAdmin || !ctx.profile || !isOwnerAdminEmail(ctx.user.email)) {
     return {
       ok: false as const,
       response: NextResponse.json(
-        { error: 'Director / Admin privileges required.' },
+        { error: 'Owner Admin privileges required.' },
         { status: 403 }
       ),
     };

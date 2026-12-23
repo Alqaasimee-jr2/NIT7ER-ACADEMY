@@ -6,6 +6,7 @@ import {
   validateHttpUrl,
   validateTextLength,
   validateGradeScore,
+  validatePaymentInput,
   formatFileSize,
 } from '../src/lib/portal/limits.ts';
 
@@ -90,4 +91,27 @@ assert.equal(formatFileSize(512), '512 B');
 assert.equal(formatFileSize(1536), '1.5 KB');
 assert.equal(formatFileSize(4 * 1024 * 1024), '4.00 MB');
 
-console.log('PASS: All 4 MB upload limits, filename sanitization, URL validation, and grade bounds verified.');
+// 9. Payment ledger input validation
+const validPaid = validatePaymentInput({
+  paymentStatus: 'paid',
+  amountPaidNgn: 20000,
+  paymentNote: 'GTBank transfer ref #8821 via WhatsApp',
+});
+assert.equal(validPaid.ok, true);
+assert.equal(validPaid.paymentStatus, 'paid');
+assert.equal(validPaid.amountPaidNgn, 20000);
+assert.equal(validPaid.paymentNote, 'GTBank transfer ref #8821 via WhatsApp');
+
+const defaultUnpaid = validatePaymentInput({});
+assert.equal(defaultUnpaid.ok, true);
+assert.equal(defaultUnpaid.paymentStatus, 'unpaid');
+assert.equal(defaultUnpaid.amountPaidNgn, 0);
+assert.equal(defaultUnpaid.paymentNote, null);
+
+assert.equal(validatePaymentInput({ paymentStatus: 'freebie' }).ok, false);
+assert.equal(validatePaymentInput({ paymentStatus: 'paid', amountPaidNgn: -500 }).ok, false);
+assert.equal(validatePaymentInput({ paymentStatus: 'paid', amountPaidNgn: 20000.5 }).ok, false);
+assert.equal(validatePaymentInput({ paymentStatus: 'paid', amountPaidNgn: 99_000_000 }).ok, false);
+assert.equal(validatePaymentInput({ paymentStatus: 'paid', paymentNote: 'x'.repeat(301) }).ok, false);
+
+console.log('PASS: All 4 MB upload limits, filename sanitization, URL validation, grade bounds, and payment validators verified.');

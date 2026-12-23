@@ -146,7 +146,7 @@ export function Footer({
               </li>
               <li>
                 <Link href="/portal" className="font-bold text-[#1769AA] hover:text-[#12345B] transition-colors flex items-center gap-1">
-                  <span>Student &amp; Director Portal</span>
+                  <span>Student Portal</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#E6AD3C] shrink-0" />
                 </Link>
               </li>

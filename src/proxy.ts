@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import {
   getSupabaseAnonKey,
   getSupabaseUrl,
+  isOwnerAdminEmail,
   isSupabaseConfigured,
 } from '@/lib/supabase/config';
 
@@ -35,9 +36,36 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname, searchParams } = request.nextUrl;
+  const isOwner = Boolean(user && isOwnerAdminEmail(user.email));
 
   const isPortalLogin = pathname.startsWith('/portal/login');
+  const isPortalAdminPage =
+    pathname === '/portal/admin' || pathname.startsWith('/portal/admin/');
+  const isPortalAdminApi = pathname.startsWith('/api/portal/admin');
   const isPortalPage = pathname === '/portal' || pathname.startsWith('/portal/');
+
+  // Strict single-owner lock on admin API routes
+  if (isPortalAdminApi) {
+    if (!user) {
+      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    }
+    if (!isOwner) {
+      return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+    }
+    return response;
+  }
+
+  // Strict single-owner lock on /portal/admin pages
+  if (isPortalAdminPage) {
+    if (!user) {
+      const loginUrl = new URL('/portal/login', request.url);
+      return NextResponse.redirect(loginUrl);
+    }
+    if (!isOwner) {
+      return NextResponse.redirect(new URL('/portal', request.url));
+    }
+    return response;
+  }
 
   if (isPortalPage && !isPortalLogin && !user) {
     const loginUrl = new URL('/portal/login', request.url);
@@ -46,7 +74,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isPortalLogin && user && searchParams.get('mode') !== 'reset') {
-    return NextResponse.redirect(new URL('/portal', request.url));
+    const target = isOwner ? '/portal/admin' : '/portal';
+    return NextResponse.redirect(new URL(target, request.url));
   }
 
   return response;

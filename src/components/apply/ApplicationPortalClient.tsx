@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
-import { COHORT_SCHEDULE, type Faculty } from '@/data/academyData';
+import {
+  COHORT_SCHEDULE,
+  getProgramTuitionLabelNgn,
+  type Faculty,
+} from '@/data/academyData';
+import { BankTransferCard } from '@/components/portal/BankTransferCard';
 import {
   CheckCircle2,
   ArrowRight,
@@ -181,6 +186,10 @@ function ApplicationPortalForm({
   const isWaitlistSubmission =
     !registrationOpen || submissionResult?.intakeType === 'next-cohort-waitlist';
 
+  const selectedTuitionLabel = selectedProgramObj
+    ? getProgramTuitionLabelNgn(selectedProgramObj.code)
+    : undefined;
+
   const whatsappText = encodeURIComponent(
     `Hello NIT7ER Academy! I have completed my ${
       isWaitlistSubmission ? 'next-cohort waitlist registration' : 'January 20 cohort intake application'
@@ -189,10 +198,13 @@ function ApplicationPortalForm({
       `• Name: ${fullName}\n` +
       `• Faculty: ${selectedFacultyObj.title}\n` +
       `• Track: ${selectedProgramObj ? `${selectedProgramObj.code} - ${selectedProgramObj.title}` : 'Comprehensive Track'}\n` +
+      (selectedTuitionLabel && !isWaitlistSubmission ? `• Tuition Fee: ${selectedTuitionLabel}\n` : '') +
       `• Experience: ${experience}\n` +
       `• Email: ${email}\n` +
       `• Phone: ${phone || 'N/A'}\n\n` +
-      `I would like to verify my application status with Director Abdullah Qaasim-Falade.`
+      (isWaitlistSubmission
+        ? `I would like to confirm my waitlist spot with Director Abdullah Qaasim-Falade.`
+        : `I am attaching/sending my GTBank tuition transfer receipt to activate my Student Portal account.`)
   );
 
   return (
@@ -291,22 +303,47 @@ function ApplicationPortalForm({
             </div>
           </div>
 
+          {!isWaitlistSubmission && (
+            <div className="max-w-lg mx-auto">
+              <BankTransferCard
+                tuitionLabel={selectedTuitionLabel}
+                programLabel={
+                  selectedProgramObj
+                    ? `${selectedProgramObj.code} — ${selectedProgramObj.title}`
+                    : selectedFacultyObj.title
+                }
+                referenceCode={submissionResult.refCode}
+                subtitle="Step 1: Transfer your tuition to the official GTBank account below. Step 2: Tap the WhatsApp button underneath to send your transfer receipt and Reference Code for Student Portal activation."
+              />
+            </div>
+          )}
+
           <div className="p-6 bg-[#EEF7FC]/60 border border-[#D9E6F0] rounded-2xl text-left max-w-lg mx-auto space-y-3.5 shadow-2xs">
             <h4 className="label-mono text-[#12345B] flex items-center gap-1.5 font-bold">
               <MessageCircle className="w-4 h-4 text-[#1769AA]" />
-              <span>RECOMMENDED: 1-TAP WHATSAPP CONFIRMATION</span>
+              <span>
+                {isWaitlistSubmission
+                  ? 'RECOMMENDED: 1-TAP WHATSAPP CONFIRMATION'
+                  : 'STEP 2: SEND RECEIPT & CONFIRM ON WHATSAPP'}
+              </span>
             </h4>
-            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-              To expedite your profile diagnostic and avoid email spam delays, dispatch your pre-formatted application confirmation directly to Director Abdullah Qaasim-Falade on WhatsApp:
+            <p className="text-sm text-[#475569] leading-relaxed">
+              {isWaitlistSubmission
+                ? 'Tap below to send your pre-formatted waitlist reference directly to Director Abdullah Qaasim-Falade on WhatsApp:'
+                : 'After completing your GTBank transfer, tap below to send your Reference Code and payment receipt on WhatsApp so we whitelist your email and unlock your Student Portal:'}
             </p>
             <a
               href={`https://wa.me/2347070763135?text=${whatsappText}`}
               target="_blank"
               rel="noreferrer"
-              className="btn-press inline-flex items-center justify-center gap-2.5 w-full px-5 py-3.5 bg-[#12345B] hover:bg-[#1769AA] text-white font-mono text-xs sm:text-sm font-bold rounded-full shadow-md transition-colors"
+              className="btn-press min-h-[48px] inline-flex items-center justify-center gap-2.5 w-full px-5 py-3.5 bg-[#12345B] hover:bg-[#1769AA] text-white text-sm font-bold rounded-full shadow-md transition-colors"
             >
               <MessageCircle className="w-4 h-4 text-[#E6AD3C]" />
-              <span>CONFIRM APPLICATION ON WHATSAPP</span>
+              <span>
+                {isWaitlistSubmission
+                  ? 'Confirm Waitlist on WhatsApp'
+                  : 'Send Payment Receipt on WhatsApp'}
+              </span>
             </a>
           </div>
         </div>

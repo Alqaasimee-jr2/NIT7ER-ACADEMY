@@ -103,16 +103,13 @@ async function StudentPortalGate() {
 
     sessions = (sessRes.data as PortalClassSession[] | null) ?? [];
     assignments = (assignRes.data as PortalAssignment[] | null) ?? [];
-    submissions = (subRes.data as PortalSubmission[] | null) ?? [];
+    const activeAssignmentIds = new Set(assignments.map((a) => a.id));
+    submissions = ((subRes.data as PortalSubmission[] | null) ?? []).filter((s) =>
+      activeAssignmentIds.has(s.assignment_id)
+    );
     announcements = (annRes.data as PortalAnnouncement[] | null) ?? [];
   } else {
-    const annRes = await db
-      .from('portal_announcements')
-      .select('*')
-      .is('program_code', null)
-      .order('pinned', { ascending: false })
-      .order('created_at', { ascending: false });
-    announcements = (annRes.data as PortalAnnouncement[] | null) ?? [];
+    announcements = [];
   }
 
   return (

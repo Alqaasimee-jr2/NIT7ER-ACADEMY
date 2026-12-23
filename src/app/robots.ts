@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/'],
+        disallow: ['/api/', '/portal', '/portal/', '/api/portal/'],
       },
       // AI & Generative Search Engine Optimization (GEO / AEO)
       {
@@ -39,7 +39,7 @@ export default function robots(): MetadataRoute.Robots {
           '/llms.txt',
           '/llms-full.txt',
         ],
-        disallow: ['/api/apply', '/api/contact'],
+        disallow: ['/api/apply', '/api/contact', '/portal', '/portal/', '/api/portal/'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
