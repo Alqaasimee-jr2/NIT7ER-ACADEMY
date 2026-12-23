@@ -20,6 +20,16 @@ export interface WeeklyPhase {
   tools: string[];
 }
 
+export interface ProgramTuition {
+  ngn: string;
+  usd: string;
+  originalNgn?: string;
+  badge?: string;
+  plan: string;
+  schedule: string;
+  prerequisites: string;
+}
+
 export interface Program {
   id: string;
   code: string;
@@ -36,6 +46,9 @@ export interface Program {
   totalProjects?: string;
   weeklyHours?: string;
   weeklyPhases?: WeeklyPhase[];
+  tuitionOverride?: ProgramTuition;
+  trialOnly?: boolean;
+  publicUntil?: string;
 }
 
 export interface Faculty {
@@ -85,10 +98,26 @@ export interface LabProject {
   badge: 'Live Production' | 'Incubated Lab' | 'Smartboard System' | 'Open Source';
 }
 
+export const COHORT_SCHEDULE = {
+  cohortLabel: '2026/2027 Cohort',
+  classesStart: 'January 20',
+  classesStartIso: '2027-01-20T00:00:00+01:00',
+  registrationCloses: 'January 28',
+  registrationDeadlineIso: '2027-01-28T23:59:59+01:00',
+  openBadge: 'INTAKE OPEN UNTIL JAN 28 // CLASSES START JAN 20',
+  openShortBadge: 'Starts Jan 20 · Reg. Closes Jan 28',
+  openSummary:
+    'All cohorts are open for registration now through January 28. Classes begin January 20.',
+  closedBadge: 'JAN 20 COHORT REGISTRATION CLOSED // WAITLIST OPEN',
+  closedShortBadge: 'Cohort In Session · Waitlist Open',
+  closedSummary:
+    'Registration for the January 20 cohort closed on January 28. Ongoing classes are in session — join the waitlist for the next intake.',
+} as const;
+
 export const ACADEMY_METRICS = [
   { label: 'Project-Based Output', value: '100%', detail: 'Every track culminates in a verified capstone deliverable.' },
   { label: 'Core Faculties', value: '4', detail: 'Software, Cognitive Focus, Writing, and Computer Education.' },
-  { label: 'Specialized Programs', value: '12', detail: 'Comprehensive syllabi with modular sprints and hands-on labs.' },
+  { label: 'Specialized Programs', value: '13', detail: 'Comprehensive syllabi with modular sprints and hands-on labs.' },
   { label: 'Production Standard', value: 'Zero Fluff', detail: 'Hands-on engineering and direct practical competence.' },
 ];
 
@@ -97,11 +126,11 @@ export const FACULTIES: Faculty[] = [
     id: 'creative-tech',
     number: '01',
     title: 'Creative Technology & Software Engineering',
-    subtitle: 'Full-Stack Web Systems, Mobile Apps & Applied AI Architecture',
+    subtitle: 'Freshman AI-Optimized Coding, Full-Stack Web, Mobile & Applied AI',
     tagline: 'Architect and ship resilient, production-grade applications that stand up to real market demands.',
     badge: 'Faculty 01',
     leadAnchor: 'Modern Web, Flutter & Intelligent Systems',
-    duration: '12–16 Weeks per Track',
+    duration: '8–16 Weeks per Track',
     format: 'Cohort Studio & Live Code Reviews',
     diagram: 'creative-tech',
     description:
@@ -118,6 +147,130 @@ export const FACULTIES: Faculty[] = [
       link: '/labs/clasquera',
     },
     programs: [
+      {
+        id: 'ai-optimized-programming',
+        code: 'SWE-100',
+        title: 'AI-Optimized Programming & Coding',
+        tagline:
+          'One-off Freshman trial run for writing, debugging, and shipping real software with modern AI coding workflows.',
+        duration: '8 Weeks',
+        level: 'Beginner',
+        format: 'Freshman Studio Sprints & Guided AI Coding Labs',
+        targetAudience:
+          'Complete beginners, freshmen, and career switchers joining this one-off 8-week trial cohort to master core programming fundamentals with modern AI-assisted coding workflows.',
+        description:
+          'Designed specifically for freshmen entering software engineering in the AI era. Rather than blindly copy-pasting generated snippets or getting stuck in syntax memorization, you learn programming first principles alongside disciplined AI-assisted coding workflows — reading, verifying, debugging, and deploying real web software from day one.',
+        trialOnly: true,
+        publicUntil: COHORT_SCHEDULE.registrationDeadlineIso,
+        tuitionOverride: {
+          ngn: '₦20,000',
+          usd: '$15 USD',
+          originalNgn: '₦250,000',
+          badge: 'One-Off Freshman Trial Bonus',
+          plan: 'One-Time Freshman Launch Bonus Tuition (Full 8-Week Access)',
+          schedule: 'Live Freshman Coding Labs (Sat & Sun) + Guided Weekly Clinics',
+          prerequisites: 'Working laptop & basic computer use — zero prior coding experience required',
+        },
+        modules: [
+          {
+            number: '01',
+            title: 'Programming First Principles & AI-Native Workstations',
+            desc: 'Building rock-solid mental models of code alongside modern AI development editors, terminals, and Git.',
+            topics: [
+              'Variables, Control Flow & Functions',
+              'Data Structures & Problem Decomposition',
+              'Terminal & Git Fundamentals',
+              'Configuring Modern AI Coding Editors',
+            ],
+          },
+          {
+            number: '02',
+            title: 'Prompt-to-Code Engineering, Reading & Debugging AI Output',
+            desc: 'Turning crisp specifications into working code while auditing, testing, and fixing AI-generated bugs.',
+            topics: [
+              'Spec-First Prompt Architecture',
+              'Line-by-Line Code Reading & Audits',
+              'Catching Hallucinations & Edge Cases',
+              'Systematic Debugging Loops',
+            ],
+          },
+          {
+            number: '03',
+            title: 'Interactive Web Utilities, APIs & Everyday Automations',
+            desc: 'Shipping functional web interfaces, connecting live APIs, and automating workflows with AI copilots.',
+            topics: [
+              'HTML, Modern CSS & Responsive Layouts',
+              'JavaScript & TypeScript Essentials',
+              'Consuming REST APIs & JSON State',
+              'Rapid AI-Assisted Prototyping',
+            ],
+          },
+          {
+            number: '04',
+            title: 'Verification, GitHub Workflows, Deployment & Capstone Defense',
+            desc: 'Hardening code with sanity checks, publishing clean GitHub repositories, and deploying live to production.',
+            topics: [
+              'Automated Sanity Checks & Code Quality',
+              'Clean Commits, Branches & README Docs',
+              'Live Cloud Deployment (Vercel / GitHub Pages)',
+              'Freshman Capstone Live Walkthrough',
+            ],
+          },
+        ],
+        learningOutcomes: [
+          'Read, reason about, and debug real JavaScript/TypeScript code without relying on blind AI copy-paste',
+          'Translate plain-English ideas into clear technical specs that produce reliable AI-assisted code',
+          'Build and style responsive interactive web tools connected to real APIs',
+          'Ship a verified live web application with clean Git version control and public documentation',
+        ],
+        capstoneProject: {
+          title: 'Deployed Personal AI-Assisted Web Application',
+          description:
+            'A working, live-deployed web application or productivity utility solving a real personal or community problem — engineered from specification to deployment using disciplined AI-assisted coding and verified line-by-line.',
+          deliverable:
+            'Live Deployed URL, clean public GitHub repository with README, and 5-minute Freshman Capstone walkthrough',
+        },
+        totalProjects: '4 Hands-On Builds (3 Guided Sprints + 1 Deployed Freshman Capstone)',
+        weeklyHours: '8–10 Hours / Week (Live Weekend Labs + Guided Practice)',
+        weeklyPhases: [
+          {
+            phase: 'Phase 01',
+            weeks: 'Weeks 01–02',
+            title: 'Coding First Principles & AI-Native Dev Setup',
+            description:
+              'Core logic, variables, loops, functions, terminal navigation, Git setup, and configuring an AI coding workstation cleanly.',
+            sprintProject: 'Interactive CLI & Browser Logic Toolkit committed to GitHub',
+            tools: ['VS Code / AI IDE', 'Git & GitHub', 'JavaScript', 'Node.js'],
+          },
+          {
+            phase: 'Phase 02',
+            weeks: 'Weeks 03–04',
+            title: 'Spec-First Prompting, Code Reading & Debugging',
+            description:
+              'Decomposing user stories into modular specs, tracing execution flow, catching AI hallucinations, and fixing broken codebases.',
+            sprintProject: 'Bug-Hunt & Refactor Challenge: Auditing and Repairing an AI-Generated App',
+            tools: ['Browser DevTools', 'TypeScript Basics', 'AI Code Review Loops'],
+          },
+          {
+            phase: 'Phase 03',
+            weeks: 'Weeks 05–06',
+            title: 'Interactive Web Utilities & Live API Integration',
+            description:
+              'Building responsive multi-view web interfaces, handling state and forms cleanly, and fetching live public API data.',
+            sprintProject: 'Live API-Powered Dashboard Utility with Responsive Mobile Layout',
+            tools: ['HTML5 / Tailwind CSS', 'TypeScript', 'Fetch API', 'AI Copilots'],
+          },
+          {
+            phase: 'Phase 04',
+            weeks: 'Weeks 07–08',
+            title: 'Verification, Live Deployment & Freshman Defense',
+            description:
+              'Writing practical checks, polishing UX edge cases, deploying to live edge hosting, and defending your Freshman Capstone.',
+            sprintProject: 'Deployed Personal AI-Assisted Web Application on Live URL',
+            tools: ['Vercel Deployment', 'GitHub Pull Requests', 'Documentation README'],
+          },
+        ],
+      },
       {
         id: 'full-stack-web',
         code: 'SWE-101',
@@ -1768,3 +1921,59 @@ export const STUDIO_TEAM: TeamMember[] = [
     signature: 'G3N',
   },
 ];
+
+export function getRegistrationDeadlineIso(): string {
+  if (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_COHORT_DEADLINE_ISO) {
+    return process.env.NEXT_PUBLIC_COHORT_DEADLINE_ISO;
+  }
+  return COHORT_SCHEDULE.registrationDeadlineIso;
+}
+
+export function isRegistrationOpen(now: Date = new Date()): boolean {
+  const deadlineMs = Date.parse(getRegistrationDeadlineIso());
+  if (Number.isNaN(deadlineMs)) return false;
+  return now.getTime() <= deadlineMs;
+}
+
+export function isProgramPubliclyVisible(program: Program, now: Date = new Date()): boolean {
+  if (!program.trialOnly && !program.publicUntil) {
+    return true;
+  }
+  const cutoffIso =
+    typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_COHORT_DEADLINE_ISO
+      ? process.env.NEXT_PUBLIC_COHORT_DEADLINE_ISO
+      : program.publicUntil || COHORT_SCHEDULE.registrationDeadlineIso;
+  const cutoffMs = Date.parse(cutoffIso);
+  if (Number.isNaN(cutoffMs)) return false;
+  return now.getTime() <= cutoffMs;
+}
+
+export function getPublicFaculties(now: Date = new Date()): Faculty[] {
+  return FACULTIES.map((faculty) => ({
+    ...faculty,
+    programs: faculty.programs.filter((program) => isProgramPubliclyVisible(program, now)),
+  }));
+}
+
+export function getPublicProgramCount(now: Date = new Date()): number {
+  return getPublicFaculties(now).reduce((acc, faculty) => acc + faculty.programs.length, 0);
+}
+
+export interface CohortSnapshot {
+  registrationOpen: boolean;
+  publicFaculties: Faculty[];
+  totalPublicPrograms: number;
+  deadlineIso: string;
+  schedule: typeof COHORT_SCHEDULE;
+}
+
+export function getCohortSnapshot(now: Date = new Date()): CohortSnapshot {
+  const publicFaculties = getPublicFaculties(now);
+  return {
+    registrationOpen: isRegistrationOpen(now),
+    publicFaculties,
+    totalPublicPrograms: publicFaculties.reduce((acc, f) => acc + f.programs.length, 0),
+    deadlineIso: getRegistrationDeadlineIso(),
+    schedule: COHORT_SCHEDULE,
+  };
+}
