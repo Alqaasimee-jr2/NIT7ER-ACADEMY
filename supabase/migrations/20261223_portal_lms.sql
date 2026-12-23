@@ -522,3 +522,19 @@ update public.portal_profiles
    set role = 'admin',
        vetted = true
  where lower(trim(email)) = 'qaasimkids6@gmail.com';
+
+-- ----------------------------------------------------------------------------
+-- 7. Security Grants & Covering Audit Indexes
+-- ----------------------------------------------------------------------------
+
+revoke execute on function public.handle_new_portal_user() from public, anon, authenticated;
+revoke execute on function public.guard_student_submission_fields() from public, anon, authenticated;
+revoke execute on function public.is_portal_admin() from public, anon;
+revoke execute on function public.is_vetted_student() from public, anon;
+revoke execute on function public.is_enrolled_in(text) from public, anon;
+
+create index if not exists idx_portal_announcements_created_by on public.portal_announcements(created_by);
+create index if not exists idx_portal_assignments_created_by on public.portal_assignments(created_by);
+create index if not exists idx_portal_sessions_created_by on public.portal_class_sessions(created_by);
+create index if not exists idx_portal_preapproved_created_by on public.portal_preapproved_emails(created_by);
+create index if not exists idx_portal_submissions_graded_by on public.portal_submissions(graded_by);
