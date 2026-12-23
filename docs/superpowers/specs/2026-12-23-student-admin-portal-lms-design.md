@@ -4,23 +4,23 @@
 **Status**: Validated Design Spec  
 **Target Project**: NIT7ER Academy (`nit7er-academy`)  
 **Stack**: Supabase (Auth + PostgreSQL + Row Level Security + Private Storage) + Next.js 16 (`cacheComponents: true`, `src/proxy.ts`)  
-**Approach**: Approach C — Server-Validated Full Student/Admin LMS + Strict 10 MB Inbound Guardrails + Auto-Synced `/apply` Intake Queue
+**Approach**: Approach C — Server-Validated Full Student/Admin LMS + Strict 4 MB Inbound Guardrails + Auto-Synced `/apply` Intake Queue
 
 ---
 
 ## 1. Executive Summary & Goals
 
 Phase 2 upgrades `nit7er-academy` from a public showcase and diagnostic intake site into an authenticated **Student & Director LMS Portal**:
-- **Student Portal (`/portal`)**: Vetted, registered ongoing students (including enrolled `SWE-100` students even after `SWE-100` poofs from the public catalog on January 28) sign in to access **Announcements**, **Online Class Links** (Zoom / Google Meet / recordings), **Homework**, **Projects**, **URL + bounded 10 MB file submissions**, and **Numeric Grades & Director Feedback**.
+- **Student Portal (`/portal`)**: Vetted, registered ongoing students (including enrolled `SWE-100` students even after `SWE-100` poofs from the public catalog on January 28) sign in to access **Announcements**, **Online Class Links** (Zoom / Google Meet / recordings), **Homework**, **Projects**, **URL + bounded 4 MB file submissions**, and **Numeric Grades & Director Feedback**.
 - **Director / Admin Console (`/portal/admin`)**: Directors review incoming `/apply` applications with **1-click Approve & Pre-Whitelist**, vet pending student sign-ups, assign/revoke enrolled tracks across all 13 internal programs (including `SWE-100`), publish/edit/delete **Class Links**, **Homework**, **Projects**, and **Announcements**, and grade student submissions.
-- **Strict Inbound Guardrails**: Every file upload, URL, text field, and grade is validated on **both client and server** (and backed by Supabase Storage bucket limits & Postgres RLS): **10 MB max file size**, strict extension & MIME allowlist, filename sanitization, max **1 active file per assignment per student** (re-uploads cleanly delete & replace previous files to prevent storage bloat), and short-lived signed download URLs.
+- **Strict Inbound Guardrails**: Every file upload, URL, text field, and grade is validated on **both client and server** (and backed by Supabase Storage bucket limits & Postgres RLS): **4 MB max file size**, strict extension & MIME allowlist, filename sanitization, max **1 active file per assignment per student** (re-uploads cleanly delete & replace previous files to prevent storage bloat), and short-lived signed download URLs.
 
 ### Success Criteria
 - Unauthenticated visitors to `/portal` or `/portal/admin` are cleanly redirected to `/portal/login`.
 - Authenticated **unvetted** users land on a locked **Pending Verification** holding state and cannot query or read any announcements, class links, assignments, or files (enforced at both server handler and Postgres RLS layers).
 - Pre-whitelisted students (via manual entry OR 1-click approval from `/apply`) are automatically marked `vetted = true` and enrolled in their assigned tracks the moment they sign up.
 - Vetted `SWE-100` students retain full portal access to `SWE-100` homework, projects, and class links even after `SWE-100` disappears from the public catalog after January 28.
-- Inbound guardrails deterministically reject files `> 10 MB`, disallowed MIME types/extensions (`.exe`, `.sh`, `.mp4`, etc.), non-HTTP(S) URLs (`javascript:`, `data:`), oversized text, and out-of-range scores — proven by `scripts/test-portal-limits.mjs`.
+- Inbound guardrails deterministically reject files `> 4 MB`, disallowed MIME types/extensions (`.exe`, `.sh`, `.mp4`, etc.), non-HTTP(S) URLs (`javascript:`, `data:`), oversized text, and out-of-range scores — proven by `scripts/test-portal-limits.mjs`.
 - When Supabase environment variables are not yet configured locally or in preview, `npm run build` succeeds cleanly with zero crashes, `/api/apply` falls back gracefully, and `/portal` displays an actionable 3-step setup guide.
 
 ---
@@ -122,7 +122,7 @@ All tables live in `public` with **Row Level Security (`ENABLE ROW LEVEL SECURIT
    - `notes text`
    - `file_path text`
    - `file_name text`
-   - `file_size_bytes bigint check (file_size_bytes is null or (file_size_bytes > 0 and file_size_bytes <= 10485760))`
+   - `file_size_bytes bigint check (file_size_bytes is null or (file_size_bytes > 0 and file_size_bytes <= 4194304))`
    - `file_mime_type text`
    - `status text not null default 'submitted' check (status in ('submitted', 'reviewed', 'needs_revision'))`
    - `score int check (score is null or score >= 0)`
@@ -149,7 +149,7 @@ An `after insert on auth.users` trigger inserts into `portal_profiles` using nor
 - Inserts active `portal_enrollments` for every code in `preapproved.program_codes` (ignoring conflicts).
 
 ### 2.4 Private Storage Bucket (`portal-submissions`)
-- Created in migration with `public = false`, `file_size_limit = 10485760` (**10 MB**), and `allowed_mime_types` matching the server allowlist.
+- Created in migration with `public = false`, `file_size_limit = 4194304` (**4 MB**), and `allowed_mime_types` matching the server allowlist.
 - Object key layout: `<user_id>/<assignment_id>/<timestamp>-<sanitized_filename>`.
 - Storage RLS policies restrict `INSERT`/`SELECT`/`DELETE` to paths where `(storage.foldername(name))[1] = auth.uid()::text` (for vetted students) or `public.is_portal_admin()`.
 
@@ -159,8 +159,8 @@ An `after insert on auth.users` trigger inserts into `portal_profiles` using nor
 
 Pure TypeScript module (zero runtime imports so `scripts/test-portal-limits.mjs` tests it natively in Node v24):
 - **`PORTAL_LIMITS`**:
-  - `MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024` (**10 MB**)
-  - `MAX_FILE_SIZE_LABEL = '10 MB'`
+  - `MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024` (**4 MB** = `4194304` bytes)
+  - `MAX_FILE_SIZE_LABEL = '4 MB'`
   - `ALLOWED_EXTENSIONS = ['.pdf', '.zip', '.png', '.jpg', '.jpeg', '.webp', '.md', '.txt', '.docx']`
   - `ALLOWED_MIME_TYPES = ['application/pdf', 'application/zip', 'application/x-zip-compressed', 'image/png', 'image/jpeg', 'image/webp', 'text/markdown', 'text/plain', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']`
   - `MAX_URL_LENGTH = 500`
@@ -169,14 +169,14 @@ Pure TypeScript module (zero runtime imports so `scripts/test-portal-limits.mjs`
   - `MAX_BODY_LENGTH = 8000`
   - `MAX_FEEDBACK_LENGTH = 2000`
 - **Validators**:
-  - `validateUploadFile({ name, size, type })` — checks non-empty (`size > 0`), `size <= 10 MB`, extension in allowlist, MIME type in allowlist (allowing empty MIME only when extension is `.md`/`.txt`/`.zip` which some browsers omit), and returns a clean error message or sanitized filename.
+  - `validateUploadFile({ name, size, type })` — checks non-empty (`size > 0`), `size <= 4 MB`, extension in allowlist, MIME type in allowlist (allowing empty MIME only when extension is `.md`/`.txt`/`.zip` which some browsers omit), and returns a clean error message or sanitized filename.
   - `sanitizeFilename(rawName)` — strips directory segments (`../`, `\`), replaces unsafe characters with `-`, clamps length to 80 chars, preserves validated extension.
   - `validateHttpUrl(rawUrl, { required })` — enforces `http:` / `https:` protocol only (blocking `javascript:`, `data:`, `file:`) and `<= 500` chars.
   - `validateTextLength(value, maxLen, fieldLabel, { required })` — trims and enforces min/max bounds.
   - `validateGradeScore(score, maxScore)` — enforces finite integer `0 <= score <= maxScore`.
-- **Vercel-Safe 10 MB Signed Upload Flow & Per-Assignment Storage Hygiene**: Because Vercel Serverless Functions enforce a 4.5 MB request body ceiling, file uploads use a 3-step server-validated signed upload flow:
-  1. `POST /api/portal/submissions/upload-url` (JSON `< 1 KB`): authenticates user, verifies vetting & track enrollment, runs `validateUploadFile` (`<= 10 MB`, strict extension & MIME allowlist), and mints a single-use Supabase `createSignedUploadUrl` scoped to `<user_id>/<assignment_id>/<timestamp>-<sanitized_name>`.
-  2. Browser uploads directly to Supabase Storage via `uploadToSignedUrl` (where the bucket physically enforces `file_size_limit = 10485760` [10 MB] and `allowed_mime_types` even against forged requests).
+- **Vercel-Safe 4 MB Signed Upload Flow & Per-Assignment Storage Hygiene**: File uploads stay comfortably below Vercel's 4.5 MB ceiling AND use a clean 3-step server-validated signed upload flow so large binary buffers never load into serverless RAM:
+  1. `POST /api/portal/submissions/upload-url` (JSON `< 1 KB`): authenticates user, verifies vetting & track enrollment, runs `validateUploadFile` (`<= 4 MB`, strict extension & MIME allowlist), and mints a single-use Supabase `createSignedUploadUrl` scoped to `<user_id>/<assignment_id>/<timestamp>-<sanitized_name>`.
+  2. Browser uploads directly to Supabase Storage via `uploadToSignedUrl` (where the bucket physically enforces `file_size_limit = 4194304` [4 MB] and `allowed_mime_types` even against forged requests).
   3. `POST /api/portal/submissions` (JSON `< 3 KB`): verifies the path belongs to `<user_id>/<assignment_id>/`, deletes any previous `file_path` for that student+assignment (enforcing at most **1 active file per assignment** with zero orphaned bloat), validates URL/notes, and upserts `portal_submissions`.
 
 ---
@@ -204,7 +204,7 @@ Pure TypeScript module (zero runtime imports so `scripts/test-portal-limits.mjs`
 ## 5. Server Route Handlers (API Surface)
 
 All `/api/portal/*` handlers verify auth via `supabase.auth.getUser()`, enforce role/vetting checks, and run `src/lib/portal/limits.ts` validators:
-- **`POST /api/portal/submissions/upload-url`**: Vetted enrolled student requests a signed upload URL for a single file (`<= 10 MB`, allowlisted MIME/extension). Validates all bounds and returns `{ path, token, sanitizedName }`.
+- **`POST /api/portal/submissions/upload-url`**: Vetted enrolled student requests a signed upload URL for a single file (`<= 4 MB`, allowlisted MIME/extension). Validates all bounds and returns `{ path, token, sanitizedName }`.
 - **`POST /api/portal/submissions`**: Vetted enrolled student commits URL, notes, and/or signed-uploaded `filePath` metadata. Verifies ownership prefix `<user_id>/<assignment_id>/`, deletes any replaced previous file from `portal-submissions`, upserts `portal_submissions` (resetting status to `'submitted'`), and returns the saved row.
 - **`GET /api/portal/submissions/[id]/download`**: Verifies requester is either the owning student or an admin, generates a **60-second signed URL** for `file_path`, and returns `{ url, fileName }`.
 - **`POST /api/portal/admin/applications/[id]/approve`**: Admin only. Marks application `approved`, upserts applicant email + `program_code` into `portal_preapproved_emails`, and if a `portal_profiles` account already exists for that email, immediately sets `vetted = true` and inserts their active enrollment!
@@ -230,14 +230,14 @@ All `/api/portal/*` handlers verify auth via `supabase.auth.getUser()`, enforce 
      - **Track Filter Pills** (resolving titles/metadata from internal `FACULTIES` so `SWE-100` renders seamlessly even after Jan 28!).
      - **Announcements Feed** (pinned first, studio-wide + track-scoped).
      - **Online Class Links** (Join Live / Join Session button, scheduled date/time, duration, live pulse badge, Watch Recording button, session notes).
-     - **Homework & Projects** (filter: All / Homework / Projects; due date badge, instructions, resource link, inline Submission Drawer supporting URL + optional 10 MB drag/pick file upload with live client validation + replacement warning, signed download button for uploaded file, numeric score badge e.g. `94 / 100`, status pill, and Director feedback box).
+     - **Homework & Projects** (filter: All / Homework / Projects; due date badge, instructions, resource link, inline Submission Drawer supporting URL + optional 4 MB drag/pick file upload with live client validation + replacement warning, signed download button for uploaded file, numeric score badge e.g. `94 / 100`, status pill, and Director feedback box).
 3. **`/portal/admin` (`src/app/portal/admin/page.tsx` + `AdminConsoleClient.tsx`)**:
    - Strictly restricted to `role === 'admin'` (non-admins redirected cleanly to `/portal`).
    - 4 organized tabs:
      1. **Applications (`/apply` Queue)**: View incoming diagnostic intakes, filter Pending/Approved, and click **Approve & Pre-Whitelist** in 1 tap (selecting/confirming track code).
      2. **Students & Vetting**: Pre-whitelist form (email + multi-select from all 13 internal tracks including `SWE-100`), plus Student Roster table with 1-click **Approve / Revoke Vetting** and inline track checkboxes.
      3. **Content Manager**: Track selector (all 13 internal tracks + Studio-Wide for announcements) with clean forms & live lists for **Online Class Links** (with quick Live toggle), **Homework & Projects**, and **Announcements**.
-     4. **Grading Queue**: List all student submissions (filterable by track or `Needs Grading`), open submitted URL or download 10 MB attachment via signed URL, enter numeric score (`0..max_score`), set status (`Reviewed` / `Needs Revision`), and publish Director feedback.
+     4. **Grading Queue**: List all student submissions (filterable by track or `Needs Grading`), open submitted URL or download 4 MB attachment via signed URL, enter numeric score (`0..max_score`), set status (`Reviewed` / `Needs Revision`), and publish Director feedback.
 4. **Site-Wide Portal Links**:
    - `Navbar.tsx`: Add subtle **Portal** link cleanly in desktop actions and mobile drawer.
    - `Footer.tsx` & `CommandPalette.tsx`: Add **Student Portal (`/portal`)** links.
@@ -248,7 +248,7 @@ All `/api/portal/*` handlers verify auth via `supabase.auth.getUser()`, enforce 
 ## 7. Verification & Testing Plan
 
 1. **Automated Unit Tests (`scripts/test-portal-limits.mjs`)**:
-   - File size: `10 MB` exact passes; `10 MB + 1 byte` fails; `0 bytes` fails.
+   - File size: `4 MB` exact passes; `4 MB + 1 byte` fails; `0 bytes` fails.
    - Extensions/MIME: `.pdf`, `.zip`, `.png`, `.docx`, `.md` pass; `.exe`, `.sh`, `.mp4`, `.svg` fail.
    - Filename sanitization: strips `../../etc/passwd` traversal & special characters cleanly.
    - URL validation: `https://github.com/...` passes; `javascript:alert(1)` and `> 500` chars fail.
