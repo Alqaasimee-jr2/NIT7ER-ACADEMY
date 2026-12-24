@@ -17,8 +17,8 @@ export default function PortalLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-lg mx-auto py-20 text-center font-mono text-xs text-[#64748B]">
-          LOADING STUDENT PORTAL...
+        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+          <div className="w-6 h-6 rounded-full border-2 border-slate-200 border-t-[#12345B] animate-spin" />
         </div>
       }
     >

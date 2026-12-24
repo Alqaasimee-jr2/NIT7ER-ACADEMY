@@ -41,56 +41,58 @@ export function BankTransferCard({
   };
 
   return (
-    <div className="p-5 sm:p-6 bg-white border border-[#D9E6F0] rounded-2xl text-left space-y-4 shadow-2xs">
+    <div className="p-5 bg-white border border-slate-200/90 rounded-2xl text-left space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-[#EEF7FC] border border-[#D9E6F0] flex items-center justify-center shrink-0">
-            <Building2 className="w-4 h-4 text-[#1769AA]" aria-hidden="true" />
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center shrink-0">
+            <Building2 className="w-4 h-4 text-[#12345B]" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="font-display text-base font-bold text-[#12345B]">
+            <h3 className="font-display text-[15px] font-bold text-[#0F172A] tracking-[-0.01em]">
               Official Tuition Bank Transfer
             </h3>
             {programLabel && (
-              <p className="text-xs text-[#475569]">{programLabel}</p>
+              <p className="text-xs text-slate-500">{programLabel}</p>
             )}
           </div>
         </div>
 
         {tuitionLabel && (
-          <span className="px-3 py-1 rounded-full bg-[#E6AD3C]/20 border border-[#E6AD3C]/60 text-sm font-bold text-[#12345B]">
-            Tuition: {tuitionLabel}
+          <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-semibold text-amber-950 tabular-nums">
+            {tuitionLabel}
           </span>
         )}
       </div>
 
-      <p className="text-sm text-[#475569] leading-relaxed">{subtitle}</p>
+      <p className="text-[13px] text-slate-600 leading-relaxed">{subtitle}</p>
 
-      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#FAFCFE] border border-[#D9E6F0]">
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-            Bank Name
-          </dt>
-          <dd className="text-sm font-bold text-[#12345B] mt-0.5">
-            {TUITION_PAYMENT_DETAILS.bankName}
-          </dd>
+      <dl className="divide-y divide-slate-200/80 rounded-xl bg-slate-50/75 border border-slate-200/80">
+        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+          <div className="px-4 py-3">
+            <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Bank
+            </dt>
+            <dd className="text-[13px] font-semibold text-[#0F172A] mt-0.5">
+              {TUITION_PAYMENT_DETAILS.bankName}
+            </dd>
+          </div>
+
+          <div className="px-4 py-3">
+            <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Account Name
+            </dt>
+            <dd className="text-[13px] font-semibold text-[#0F172A] mt-0.5">
+              {TUITION_PAYMENT_DETAILS.accountName}
+            </dd>
+          </div>
         </div>
 
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-            Account Name
-          </dt>
-          <dd className="text-sm font-bold text-[#12345B] mt-0.5">
-            {TUITION_PAYMENT_DETAILS.accountName}
-          </dd>
-        </div>
-
-        <div className="sm:col-span-2 pt-2 border-t border-[#D9E6F0] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+            <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
               Account Number
             </dt>
-            <dd className="font-mono text-xl sm:text-2xl font-extrabold tracking-widest text-[#12345B] mt-0.5">
+            <dd className="font-mono text-xl font-bold tracking-[0.14em] text-[#0F172A] tabular-nums mt-0.5">
               {TUITION_PAYMENT_DETAILS.accountNumber}
             </dd>
           </div>
@@ -99,21 +101,21 @@ export function BankTransferCard({
             type="button"
             onClick={handleCopyAccount}
             aria-label="Copy GTBank account number 0937272100"
-            className={`btn-press min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold transition-colors border ${
+            className={`btn-press min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-all border ${
               copied
                 ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'bg-[#EEF7FC] border-[#1769AA]/30 text-[#12345B] hover:border-[#1769AA] hover:bg-white'
+                : 'bg-white border-slate-200 text-[#0F172A] hover:border-slate-300 hover:bg-slate-50 shadow-[0_1px_2px_rgba(15,23,42,0.04)]'
             }`}
           >
             {copied ? (
               <>
-                <Check className="w-4 h-4" aria-hidden="true" />
-                <span>Account Copied</span>
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-4 h-4 text-[#1769AA]" aria-hidden="true" />
-                <span>Copy Account No.</span>
+                <Copy className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                <span>Copy</span>
               </>
             )}
           </button>
@@ -125,10 +127,10 @@ export function BankTransferCard({
       </p>
 
       {referenceCode && (
-        <p className="text-xs text-[#475569]">
-          Tip: Include your reference code{' '}
-          <strong className="font-mono text-[#12345B]">{referenceCode}</strong>{' '}
-          in your transfer remark or WhatsApp message so we verify your payment faster.
+        <p className="text-xs text-slate-500">
+          Include reference{' '}
+          <strong className="font-mono font-semibold text-[#0F172A]">{referenceCode}</strong>{' '}
+          in your transfer remark or WhatsApp message for faster verification.
         </p>
       )}
     </div>

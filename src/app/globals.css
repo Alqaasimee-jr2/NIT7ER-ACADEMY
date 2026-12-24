@@ -292,3 +292,109 @@ html {
 .animate-fadeIn {
   animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* ========================================================= */
+/* 8. MINIMAL WORKSPACE MICRO-INTERACTIONS (PORTAL SUITE)    */
+/* ========================================================= */
+@keyframes workspaceEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.workspace-enter {
+  animation: workspaceEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.drawer-panel {
+  animation: sheetSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 640px) {
+  .drawer-panel {
+    animation: drawerSlideIn 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawer-backdrop {
+  animation: backdropFadeIn 160ms ease-out both;
+}
+
+@keyframes toastPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-pop {
+  animation: toastPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.portal-row {
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.portal-input {
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.portal-input:focus {
+  outline: none;
+  border-color: #1769AA;
+  box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.12);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-enter,
+  .drawer-panel,
+  .drawer-backdrop,
+  .toast-pop,
+  .animate-fadeIn {
+    animation: none !important;
+  }
+}

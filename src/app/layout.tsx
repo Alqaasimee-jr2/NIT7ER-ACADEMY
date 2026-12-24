@@ -6,6 +6,7 @@ import { MarqueeTicker } from '@/components/layout/MarqueeTicker';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import { ScrollToTop, NavigationScrollReset } from '@/components/ui/QuickUtils';
+import { SiteShell } from '@/components/portal/SiteShell';
 import { getLiveCohortSnapshot } from '@/lib/cohortServer';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -119,20 +120,23 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen bg-[#FAFCFE] text-[#1F2937] font-sans antialiased flex flex-col selection:bg-[#EEF7FC] selection:text-[#12345B]">
         <NavigationScrollReset />
-        <Navbar registrationOpen={snapshot.registrationOpen} />
-        <MarqueeTicker faculties={snapshot.publicFaculties} />
-        <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-12 lg:py-16 space-y-14 sm:space-y-20">
+        <SiteShell
+          navbar={<Navbar registrationOpen={snapshot.registrationOpen} />}
+          marquee={<MarqueeTicker faculties={snapshot.publicFaculties} />}
+          footer={
+            <Footer
+              totalPublicPrograms={snapshot.totalPublicPrograms}
+              registrationOpen={snapshot.registrationOpen}
+            />
+          }
+          scrollToTop={<ScrollToTop />}
+        >
           {children}
-        </main>
-        <Footer
-          totalPublicPrograms={snapshot.totalPublicPrograms}
-          registrationOpen={snapshot.registrationOpen}
-        />
+        </SiteShell>
         <CommandPalette
           faculties={snapshot.publicFaculties}
           registrationOpen={snapshot.registrationOpen}
         />
-        <ScrollToTop />
         <Analytics />
         <SpeedInsights />
       </body>

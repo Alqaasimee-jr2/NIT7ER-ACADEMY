@@ -145,8 +145,11 @@ export default function StudentPortalPage({
   return (
     <Suspense
       fallback={
-        <div className="py-20 text-center font-mono text-xs text-[#64748B]">
-          LOADING STUDENT PORTAL WORKSPACE...
+        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-6 h-6 rounded-full border-2 border-slate-200 border-t-[#12345B] animate-spin" />
+            <span className="text-[13px] text-slate-400">Opening workspace...</span>
+          </div>
         </div>
       }
     >

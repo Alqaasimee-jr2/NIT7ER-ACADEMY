@@ -4,16 +4,16 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  Lock,
-  Mail,
-  User,
+  ArrowLeft,
   ArrowRight,
   AlertCircle,
   CheckCircle2,
-  ShieldCheck,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
 } from 'lucide-react';
 import { N7BrandMark } from '@/components/N7BrandMark';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { isOwnerAdminEmail } from '@/lib/supabase/config';
 
@@ -40,6 +40,7 @@ export function PortalAuthClient() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(
     callbackError === 'auth_callback_failed'
@@ -116,7 +117,7 @@ export function PortalAuthClient() {
         }
 
         setSuccessMsg(
-          'Account created! Check your email inbox for the confirmation link, then sign in. If your email was pre-whitelisted by the Director, your cohort tracks unlock automatically.'
+          'Account created! Check your email inbox for the confirmation link, then sign in. Pre-whitelisted students unlock automatically.'
         );
         return;
       }
@@ -131,7 +132,7 @@ export function PortalAuthClient() {
         if (error) throw error;
 
         setSuccessMsg(
-          'Password reset link dispatched. Check your email inbox to set a new password.'
+          'Password reset link sent. Check your inbox to choose a new password.'
         );
         return;
       }
@@ -146,112 +147,128 @@ export function PortalAuthClient() {
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
 
-        setSuccessMsg('Password updated cleanly. Redirecting to your Student Portal...');
+        setSuccessMsg('Password updated. Opening your portal...');
         router.push('/portal');
         router.refresh();
       }
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setErrorMsg(err.message);
-      } else {
-        setErrorMsg('Authentication error. Please try again.');
-      }
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Authentication error. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-lg mx-auto space-y-8">
-      <Breadcrumbs items={[{ label: 'Student Portal Sign-In' }]} />
+    <div className="min-h-screen flex flex-col justify-between bg-[#F8FAFC] px-4 py-5 sm:px-6 sm:py-7">
+      {/* Minimal Top Bar */}
+      <header className="w-full max-w-5xl mx-auto flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-[#0F172A] transition-colors py-1.5"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>NIT7ER Academy</span>
+        </Link>
 
-      <div className="text-center space-y-3">
-        <N7BrandMark size="xl" variant="gold" className="mx-auto" />
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-[#EEF7FC] border border-[#D9E6F0] rounded-full text-xs font-mono">
-          <span className="w-2 h-2 rounded-full bg-[#1769AA] pulse-ring" />
-          <span className="font-bold text-[#12345B]">
-            {'NIT7ER ACADEMY // STUDENT PORTAL'}
-          </span>
+        <Link
+          href="/apply"
+          className="text-[13px] font-medium text-slate-500 hover:text-[#1769AA] transition-colors py-1.5"
+        >
+          Apply for cohort →
+        </Link>
+      </header>
+
+      {/* Centered Auth Card */}
+      <main className="w-full max-w-[400px] mx-auto my-8 sm:my-12 workspace-enter">
+        <div className="text-center mb-6 space-y-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] mx-auto">
+            <N7BrandMark size="sm" variant="gold" />
+          </div>
+          <h1 className="font-display text-[22px] sm:text-[24px] font-bold text-[#0F172A] tracking-[-0.02em]">
+            {mode === 'signin' && 'Sign in to Student Portal'}
+            {mode === 'signup' && 'Create your student account'}
+            {mode === 'forgot' && 'Reset your password'}
+            {mode === 'reset' && 'Choose a new password'}
+          </h1>
+          <p className="text-[13.5px] text-slate-500 leading-relaxed">
+            {mode === 'signin' &&
+              'Access your enrolled classes, homework, projects, and feedback.'}
+            {mode === 'signup' &&
+              'Use the email from your intake application for instant unlock.'}
+            {mode === 'forgot' &&
+              'Enter your email and we’ll send you a secure reset link.'}
+            {mode === 'reset' && 'Enter a strong password with at least 8 characters.'}
+          </p>
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#12345B] tracking-tight">
-          {mode === 'signin' && 'Sign In to Your Cohort Portal'}
-          {mode === 'signup' && 'Create Student Portal Account'}
-          {mode === 'forgot' && 'Reset Portal Password'}
-          {mode === 'reset' && 'Set a New Password'}
-        </h1>
-        <p className="text-sm sm:text-base text-[#475569] max-w-md mx-auto">
-          Sign in to access online class links, homework, projects, and feedback for your enrolled track.
-        </p>
-      </div>
 
-      <section className="technical-border curve-asymmetric p-6 sm:p-8 bg-white border border-[#D9E6F0] shadow-sm space-y-6">
-        {mode !== 'reset' && (
-          <div
-            role="tablist"
-            aria-label="Portal authentication mode"
-            className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#EEF7FC] border border-[#D9E6F0]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signin'}
-              onClick={() => switchMode('signin')}
-              className={`min-h-[44px] py-2.5 px-3 rounded-xl text-sm font-semibold transition-all ${
-                mode === 'signin'
-                  ? 'bg-[#12345B] text-white shadow-xs'
-                  : 'text-[#4A607A] hover:text-[#12345B]'
-              }`}
+        <section className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_-12px_rgba(15,23,42,0.08)] space-y-5">
+          {mode !== 'reset' && mode !== 'forgot' && (
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/60"
             >
-              Sign In
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signup'}
-              onClick={() => switchMode('signup')}
-              className={`min-h-[44px] py-2.5 px-3 rounded-xl text-sm font-semibold transition-all ${
-                mode === 'signup'
-                  ? 'bg-[#12345B] text-white shadow-xs'
-                  : 'text-[#4A607A] hover:text-[#12345B]'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
-        )}
-
-        {errorMsg && (
-          <div
-            role="alert"
-            className="p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-sm text-red-800"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {successMsg && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2 text-sm text-emerald-900"
-          >
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{successMsg}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'signup' && (
-            <div>
-              <label
-                htmlFor="portal-full-name"
-                className="block text-sm font-semibold text-[#12345B] mb-1.5"
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signin'}
+                onClick={() => switchMode('signin')}
+                className={`min-h-[38px] rounded-lg text-[13px] font-semibold transition-all ${
+                  mode === 'signin'
+                    ? 'bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
               >
-                Full Name <span className="text-red-600">*</span>
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-[#1769AA] absolute left-3.5 top-3.5" aria-hidden="true" />
+                Sign in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
+                onClick={() => switchMode('signup')}
+                className={`min-h-[38px] rounded-lg text-[13px] font-semibold transition-all ${
+                  mode === 'signup'
+                    ? 'bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Create account
+              </button>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-red-50/90 border border-red-200/80 flex items-start gap-2 text-[13px] text-red-700"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {successMsg && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200/80 flex items-start gap-2 text-[13px] text-emerald-800"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{successMsg}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'signup' && (
+              <div>
+                <label
+                  htmlFor="portal-full-name"
+                  className="block text-[13px] font-medium text-slate-700 mb-1.5"
+                >
+                  Full name
+                </label>
                 <input
                   id="portal-full-name"
                   type="text"
@@ -259,23 +276,20 @@ export function PortalAuthClient() {
                   autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Adebayo Ogunlesi"
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#FAFCFE] border border-[#D9E6F0] rounded-xl text-sm text-[#1F2937] focus:outline-none focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
+                  placeholder="Adebayo Ogunlesi"
+                  className="portal-input w-full h-11 px-3.5 rounded-xl bg-white border border-slate-200/90 text-[14px] text-[#0F172A] placeholder:text-slate-400"
                 />
               </div>
-            </div>
-          )}
+            )}
 
-          {mode !== 'reset' && (
-            <div>
-              <label
-                htmlFor="portal-email"
-                className="block text-sm font-semibold text-[#12345B] mb-1.5"
-              >
-                Email Address <span className="text-red-600">*</span>
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-[#1769AA] absolute left-3.5 top-3.5" aria-hidden="true" />
+            {mode !== 'reset' && (
+              <div>
+                <label
+                  htmlFor="portal-email"
+                  className="block text-[13px] font-medium text-slate-700 mb-1.5"
+                >
+                  Email address
+                </label>
                 <input
                   id="portal-email"
                   type="email"
@@ -284,118 +298,124 @@ export function PortalAuthClient() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@domain.com"
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#FAFCFE] border border-[#D9E6F0] rounded-xl text-sm text-[#1F2937] focus:outline-none focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
+                  className="portal-input w-full h-11 px-3.5 rounded-xl bg-white border border-slate-200/90 text-[14px] text-[#0F172A] placeholder:text-slate-400"
                 />
               </div>
-              {mode === 'signup' && (
-                <p className="text-xs text-[#64748B] mt-1.5">
-                  Use the exact email from your application so your cohort unlocks automatically.
-                </p>
-              )}
-            </div>
-          )}
+            )}
 
-          {mode !== 'forgot' && (
-            <div>
-              <label
-                htmlFor="portal-password"
-                className="block text-sm font-semibold text-[#12345B] mb-1.5"
-              >
-                {mode === 'reset' ? 'New Password' : 'Password'}{' '}
-                <span className="text-red-600">*</span>
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[#1769AA] absolute left-3.5 top-3.5" aria-hidden="true" />
-                <input
-                  id="portal-password"
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#FAFCFE] border border-[#D9E6F0] rounded-xl text-sm text-[#1F2937] focus:outline-none focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
-                />
+            {mode !== 'forgot' && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="portal-password"
+                    className="block text-[13px] font-medium text-slate-700"
+                  >
+                    {mode === 'reset' ? 'New password' : 'Password'}
+                  </label>
+                  {mode === 'signin' && (
+                    <button
+                      type="button"
+                      onClick={() => switchMode('forgot')}
+                      className="text-[12px] font-medium text-slate-500 hover:text-[#1769AA] transition-colors"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <input
+                    id="portal-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimum 8 characters"
+                    className="portal-input w-full h-11 pl-3.5 pr-10 rounded-xl bg-white border border-slate-200/90 text-[14px] text-[#0F172A] placeholder:text-slate-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1.5 top-1.5 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {(mode === 'signup' || mode === 'reset') && (
-            <div>
-              <label
-                htmlFor="portal-confirm-password"
-                className="block text-sm font-semibold text-[#12345B] mb-1.5"
-              >
-                Confirm Password <span className="text-red-600">*</span>
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[#1769AA] absolute left-3.5 top-3.5" aria-hidden="true" />
+            {(mode === 'signup' || mode === 'reset') && (
+              <div>
+                <label
+                  htmlFor="portal-confirm-password"
+                  className="block text-[13px] font-medium text-slate-700 mb-1.5"
+                >
+                  Confirm password
+                </label>
                 <input
                   id="portal-confirm-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   minLength={8}
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#FAFCFE] border border-[#D9E6F0] rounded-xl text-sm text-[#1F2937] focus:outline-none focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
+                  className="portal-input w-full h-11 px-3.5 rounded-xl bg-white border border-slate-200/90 text-[14px] text-[#0F172A] placeholder:text-slate-400"
                 />
               </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-press w-full h-11 mt-1 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#12345B] hover:bg-[#0D2847] text-white text-[14px] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.12)] transition-colors disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    {mode === 'signin' && 'Continue'}
+                    {mode === 'signup' && 'Create account'}
+                    {mode === 'forgot' && 'Send reset link'}
+                    {mode === 'reset' && 'Update password'}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-[#E6AD3C]" aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </form>
+
+          {(mode === 'forgot' || mode === 'reset') && (
+            <div className="pt-2 border-t border-slate-100 text-center">
+              <button
+                type="button"
+                onClick={() => switchMode('signin')}
+                className="text-[13px] font-medium text-slate-500 hover:text-[#0F172A] py-1"
+              >
+                ← Back to sign in
+              </button>
             </div>
           )}
+        </section>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-press w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#12345B] hover:bg-[#1769AA] text-white text-sm font-bold rounded-full shadow-sm transition-colors disabled:opacity-60"
-          >
-            <span>
-              {loading
-                ? 'Please wait...'
-                : mode === 'signin'
-                  ? 'Sign In to Portal'
-                  : mode === 'signup'
-                    ? 'Create Student Account'
-                    : mode === 'forgot'
-                      ? 'Send Password Reset Link'
-                      : 'Update Password'}
-            </span>
-            <ArrowRight className="w-4 h-4 text-[#E6AD3C]" aria-hidden="true" />
-          </button>
-        </form>
+        <p className="mt-5 text-center text-[12px] text-slate-400 flex items-center justify-center gap-1.5">
+          <Lock className="w-3 h-3" aria-hidden="true" />
+          <span>Private workspace for vetted NIT7ER Academy students</span>
+        </p>
+      </main>
 
-        <div className="pt-3 border-t border-[#D9E6F0] flex flex-wrap items-center justify-between gap-2 text-sm">
-          {mode === 'signin' ? (
-            <button
-              type="button"
-              onClick={() => switchMode('forgot')}
-              className="text-[#1769AA] hover:text-[#12345B] font-semibold py-1"
-            >
-              Forgot password?
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => switchMode('signin')}
-              className="text-[#1769AA] hover:text-[#12345B] font-semibold py-1"
-            >
-              ← Back to Sign In
-            </button>
-          )}
-          <Link href="/apply" className="text-[#4A607A] hover:text-[#12345B] font-medium py-1">
-            Not enrolled yet? Apply →
-          </Link>
-        </div>
-
-        <div className="p-4 rounded-xl bg-[#EEF7FC]/70 border border-[#D9E6F0] flex items-start gap-2.5 text-sm text-[#4A607A]">
-          <ShieldCheck className="w-4 h-4 text-[#1769AA] shrink-0 mt-0.5" aria-hidden="true" />
-          <span>
-            Portal access is restricted to registered, vetted students. New accounts stay in verification until approved by NIT7ER Admissions.
-          </span>
-        </div>
-      </section>
+      <div aria-hidden="true" className="h-4" />
     </div>
   );
 }
